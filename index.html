@@ -1422,9 +1422,9 @@ function playHTML(){ const auto=playAgeStage(); const si=UI.bbPlay!=null?UI.bbPl
 /* ---------- baby girl: daily care checklists (ticks reset each day) ---------- */
 const CARE=[
  {k:'am',t:'Morning',g:[['',['Put washing on','Wash and sterilise today’s bottles','Set up today’s bottles: boil water, fill bottles, into the fridge']]]},
- {k:'feed',t:'Feed time',i:'Nappy, feed, burp, settle',g:[['',['Heat up the bottle','Set out nappy, wipes and cream next to change table','Set out feeding pillow, muslin cloths on the pillow, bib on baby','1st nappy change','Feed 3/4 the bottle','2nd nappy change','Put in swaddle or clothes','Finish the feed, then burp','Settle and put in bassinet','Pump and fridge the milk','Wash the pump and bottles']]]},
+ {k:'feed',t:'Feed time',i:'Nappy, feed, burp, settle',g:[['',['Heat up the bottle','Set out nappy, wipes and cream next to change table','Set out feeding pillow, muslin cloths on the pillow, bib on baby','1st nappy change','Feed 3/4 the bottle','2nd nappy change','Put in swaddle or clothes','Finish the feed, then burp','Awake time: tummy time and read a book','Settle and put in bassinet','Pump and fridge the milk','Wash the pump and bottles']]]},
  {k:'settle',t:'Settling a fussy baby',plain:true,g:[['',['Check: hungry, wet, wind, temperature','Dim lights, quiet','Massage','Rock or sway','Shush or white noise','Heat pack to warm cot','Rhythmic pats','Dummy','Warm bath','Go outside']]]},
- {k:'pm',t:'Evening',g:[['',['Wash and sterilise today’s bottles','Set up overnight bottles: boil water, fill bottles, into the fridge','Empty nappy bin','Check formula for tomorrow']],['Restock change table and baby caddy',['Nappies, wipes, cream, bin bags, sanitiser','Burp cloths, bibs, spare outfit and swaddle']]]}];
+ {k:'pm',t:'Evening',g:[['',['Bath time','Wash and sterilise today’s bottles','Set up overnight bottles: boil water, fill bottles, into the fridge','Empty nappy bin','Check formula for tomorrow']],['Restock change table and baby caddy',['Nappies, wipes, cream, bin bags, sanitiser','Burp cloths, bibs, spare outfit and swaddle']]]}];
 const careIds=c=>{ let n=0; return c.g.map(([h,its])=>[h,its.map(t=>[c.k+'-'+(n++),t])]) };
 const careDone=()=>((S.bbday||{})[TODAY]||{}).done||{};
 function careHTML(){ const w=canWrite(); const ci=Math.min(UI.bbCare||0,CARE.length-1), C=CARE[ci]; const dn=careDone();
