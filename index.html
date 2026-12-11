@@ -940,6 +940,7 @@ function renderSide(){ setTimeout(()=>{ UI.justOpened=null },0);
   const SUB={lists:`
       <button class="ni${UI.view==='lists'&&!UI.lid&&!UI.lfav?' on':''}" data-act="openlist" data-id=""><span>All lists</span><span>${sortedLists().length}</span></button>
       <button class="ni${UI.view==='lists'&&!UI.lid&&UI.lfav?' on':''}" data-act="listfavs"><span>Favourites</span><span>${sortedLists().filter(x=>x.fav).length}</span></button>
+      <button class="ni${UI.view==='baby'?' on':''}" data-act="go" data-view="baby"><span>Baby girl</span><span></span></button>
       <div style="height:12px"></div>
       ${sortedLists().map(L=>{ const on=UI.view==='lists'&&UI.lid===L.id; const dr=canWrite(); return `<button class="ni${on?' on':''}" data-act="openlist" data-id="${esc(L.id)}"${dr?` data-lstid="${esc(L.id)}" title="Drag to reorder"`:''}><span>${dr?`<span class="cgrip">${ic('grip')}</span>`:''}${esc(L.name)}${L.fav?` <span class="lheart">${ic('heart')}</span>`:''}</span><span>${itemsOf(L.id).filter(i=>!i.done).length}</span></button>` }).join('')}
       ${canWrite()?(UI.addingList?`<form class="addcol" data-form="sidelist">${ic('plus')}<input id="sidelist" placeholder="List name" autocomplete="off"></form>`:`<button class="addcol" data-act="addlist">${ic('plus')} New list</button>`):''}`,home:`
@@ -951,7 +952,7 @@ function renderSide(){ setTimeout(()=>{ UI.justOpened=null },0);
   const FK={lists:'lists',home:'recipes'};
   $('#side').innerHTML=`
     <button class="logo" data-act="go" data-view="dash">Milton Manor</button>
-    <div class="secnav">${[['dash','Home','home',UI.view==='dash'],['lists','Lists','list',UI.view==='lists'&&!onKD()&&!onGL()],['dates','Key dates','kdate',onKD()],['shopping','Groceries','apple',shopOn],['pantry','Pantry','bag',UI.view==='pantry'],['home','Recipes','book',['home','recipe','search','edit'].includes(UI.view)],['planner','Meal planner','cal',plannerOn],['bins','Bins','bin',UI.view==='bins'],['baby','Baby girl','bub',UI.view==='baby'],['habits','Ben\'s daily tasks','check',UI.view==='habits']].concat(isMine()?[['graylands','Graylands','edit',onGL()]]:[]).map(x=>{ const k=FK[x[0]]; const open=k&&FOLD[k];
+    <div class="secnav">${[['dash','Home','home',UI.view==='dash'],['lists','Lists','list',(UI.view==='lists'&&!onKD()&&!onGL())||UI.view==='baby'],['dates','Key dates','kdate',onKD()],['shopping','Groceries','apple',shopOn],['pantry','Pantry','bag',UI.view==='pantry'],['home','Recipes','book',['home','recipe','search','edit'].includes(UI.view)],['planner','Meal planner','cal',plannerOn],['bins','Bins','bin',UI.view==='bins'],['habits','Ben\'s daily tasks','check',UI.view==='habits']].concat(isMine()?[['graylands','Graylands','edit',onGL()]]:[]).map(x=>{ const k=FK[x[0]]; const open=k&&FOLD[k];
       return `<div class="secg${open?' open':''}"><div class="secrow"><button class="sec${x[3]?' on':''}" data-act="go" data-view="${x[0]}"${x[3]?' aria-current="page"':''}>${ic(x[2])}<span>${x[1]}</span></button>${k?`<button class="fx" data-act="fold" data-k="${k}" aria-expanded="${!!open}" aria-label="${open?'Hide':'Show'} ${x[1]}">${ic('down')}</button>`:''}</div>${open?`<div class="nav subnav${UI.justOpened===k?' anim':''}">${SUB[x[0]]}</div>`:''}</div>` }).join('')}</div>
     ${S.me?`<div class="acct"><span class="muted">${esc(S.me.email||'')}</span><span class="row" style="gap:16px">${S.me.role==='owner'?`<button class="link${UI.view==='people'?' on':''}" data-act="go" data-view="people">People</button>`:''}<button class="link${UI.view==='account'?' on':''}" data-act="go" data-view="account">Change password</button><button class="link" data-act="signout">Sign out</button></span></div>`:''}`;
 }
@@ -960,7 +961,7 @@ function renderTop(){
   const share=UI.view==='shopping';
   $('#mtop').innerHTML=`<span class="row" style="gap:10px;flex-wrap:nowrap"><button class="btn icon mburger" data-act="menu" aria-label="Menu">${ic('menu')}</button><button class="logo" data-act="go" data-view="dash">Milton Manor</button></span>
     ${share?`<button class="btn icon" data-act="sharelist" aria-label="Copy list">${ic('share')}</button>`:''}`;
-  const t=(v,label,icon)=>{ const on=v==='dates'?onKD():v==='lists'?UI.view==='lists'&&!onKD()&&!onGL():UI.view===v; return `<button class="${on?'on':''}" data-act="go" data-view="${v}"${on?' aria-current="page"':''}>${ic(icon)}<span>${label}</span></button>` };
+  const t=(v,label,icon)=>{ const on=v==='dates'?onKD():v==='lists'?(UI.view==='lists'&&!onKD()&&!onGL())||UI.view==='baby':UI.view===v; return `<button class="${on?'on':''}" data-act="go" data-view="${v}"${on?' aria-current="page"':''}>${ic(icon)}<span>${label}</span></button>` };
   $('#tabbar').innerHTML=t('dash','Home','home')+t('lists','Lists','list')+t('dates','Key dates','kdate')+t('shopping','Groceries','apple');
 }
 
@@ -1440,7 +1441,6 @@ function careHTML(){ const w=canWrite(); const ci=Math.min(UI.bbCare||0,CARE.len
 function saveCare(done){ const doc={done}; S.bbday=S.bbday||{}; S.bbday[TODAY]=Object.assign({id:TODAY},doc); render(); Store.set('babyday',TODAY,doc) }
 function viewBaby(){ const d=babyData(); const w=canWrite(); const a=d.about||{}; const done=d.todo.filter(i=>i.done).length;
   const ph={born:'e.g. 2 Dec 2026',weight:'kg',length:'cm',head:'cm',time:'e.g. 4.12am'};
-  const about=`<div class="lsec"><div class="lsh"><h3>About her</h3></div><div class="bbabout">${BABY_FIELDS.map(([k,l])=>`<label class="bbf"><span class="lbl">${l}</span>${w?`<input class="in" id="bbf-${k}" data-babyf="${k}" value="${esc(a[k]||'')}" placeholder="${ph[k]||''}" autocomplete="off">`:`<span>${esc(a[k]||'')}</span>`}</label>`).join('')}</div></div>`;
   const tel=(n,num,when)=>`<li><a href="tel:${num.replace(/[^0-9+]/g,'')}"><span>${esc(n)}</span><b>${esc(num)}</b></a>${when?`<span class="muted">${esc(when)}</span>`:''}</li>`;
   const help=`<div class="lsec"><div class="lsh"><h3>Helplines</h3></div><ul class="bbtel">
     ${tel('Emergency','000','')}${tel('Healthdirect nurse','1800 022 222','24 hours')}${tel('Ngala Parenting Line','(08) 9368 9368','7 days, 8am to 8pm')}${tel('Breastfeeding Helpline','1800 686 268','24 hours')}${tel('Child health nurse advice','1300 749 869','Weekdays, 8.30am to 5pm')}${tel('Pregnancy, Birth and Baby','1800 882 436','')}${tel('PANDA (parent mental health)','1300 726 306','Weekdays')}${tel('Poisons Information','13 11 26','24 hours')}</ul></div>`;
@@ -1462,7 +1462,7 @@ function viewBaby(){ const d=babyData(); const w=canWrite(); const a=d.about||{}
   const cues=`<h2 class="labh">Reading her cues</h2><div class="cuegrid">${CUES.map(([k,t,l,d])=>`<div class="lsec cue"><svg class="cueic" viewBox="0 0 48 48" aria-hidden="true">${CUE_FACE[k]}</svg><h3>${esc(t)}</h3><div class="fsec">Looks like</div><p>${esc(l)}</p><div class="fsec">What to do</div><p>${esc(d)}</p></div>`).join('')}</div>`;
   const note=`<p class="muted" style="font-size:11px;line-height:1.6;margin:22px 0 0">A general guide only. Your midwife, child health nurse and GP know her best.</p>`;
   return `<div class="head"><div class="tg"><div class="kick">Welcome home</div><h1 class="h1">Baby girl</h1></div></div>
-    <div class="labtop">${about}${help}</div>${careHTML()}<div style="height:20px"></div>${todo}${weeks}${playHTML()}${cues}<div style="height:20px"></div>${urgent}${note}` }
+    ${careHTML()}<div style="height:20px"></div>${todo}${weeks}${playHTML()}${cues}<div style="height:20px"></div>${urgent}<div style="height:20px"></div>${help}${note}` }
 document.addEventListener('change',e=>{ const t=e.target; if(!t) return;
   if(t.id==='pnfile'){ const fs=t.files; panScan(fs); t.value=''; return }
   if(t.dataset&&t.dataset.pnid){ const it=S.pantry.find(x=>x.id===t.dataset.pnid); if(it){ it.date=t.value; it.dtype=t.value?'set':'none'; const c=Object.assign({},it); delete c.id; Store.set('pantry',it.id,c); render() } } });
