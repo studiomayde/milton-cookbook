@@ -924,7 +924,7 @@ function toggleTick(it){
   S.ticks[it.tick]={at:Date.now()}; render(); return Store.set('ticks',it.tick,{at:Date.now()}) }
 
 /* ---------- navigation ---------- */
-function go(view,extra){ if(view==='graylands'){ const G=isMine()?glList():null; if(G){ view='lists'; extra=Object.assign({},extra,{lid:G.id,lfav:false,addingSec:false,secRename:null,lrename:false}) } else view='dash' } if(view==='dates'){ const K=kdList(); view='lists'; extra=Object.assign({},extra,{lid:K?K.id:null,lfav:false,addingSec:false,secRename:null,lrename:false}) } if(view==='people') loadPeople(); document.body.classList.remove('menuopen'); UI.view=view; Object.assign(UI,extra||{}); UI.sheet=null; UI.swap=view==='planner'?UI.swap:null; render(); window.scrollTo(0,0) }
+function go(view,extra){ if(view==='labour') view='dash'; if(view==='graylands'){ const G=isMine()?glList():null; if(G){ view='lists'; extra=Object.assign({},extra,{lid:G.id,lfav:false,addingSec:false,secRename:null,lrename:false}) } else view='dash' } if(view==='dates'){ const K=kdList(); view='lists'; extra=Object.assign({},extra,{lid:K?K.id:null,lfav:false,addingSec:false,secRename:null,lrename:false}) } if(view==='people') loadPeople(); document.body.classList.remove('menuopen'); UI.view=view; Object.assign(UI,extra||{}); UI.sheet=null; UI.swap=view==='planner'?UI.swap:null; render(); window.scrollTo(0,0) }
 function openList(kind,id){ UI.list={kind,id}; UI.status='all'; go('home') }
 
 /* ---------- render: chrome ---------- */
@@ -951,7 +951,7 @@ function renderSide(){ setTimeout(()=>{ UI.justOpened=null },0);
   const FK={lists:'lists',home:'recipes'};
   $('#side').innerHTML=`
     <button class="logo" data-act="go" data-view="dash">Milton Manor</button>
-    <div class="secnav">${[['dash','Home','home',UI.view==='dash'],['lists','Lists','list',UI.view==='lists'&&!onKD()&&!onGL()],['dates','Key dates','kdate',onKD()],['shopping','Groceries','apple',shopOn],['pantry','Pantry','bag',UI.view==='pantry'],['home','Recipes','book',['home','recipe','search','edit'].includes(UI.view)],['planner','Meal planner','cal',plannerOn],['bins','Bins','bin',UI.view==='bins'],['labour','Labour','bloom',UI.view==='labour'],['baby','Baby girl','bub',UI.view==='baby'],['habits','Ben\'s daily tasks','check',UI.view==='habits']].concat(isMine()?[['graylands','Graylands','edit',onGL()]]:[]).map(x=>{ const k=FK[x[0]]; const open=k&&FOLD[k];
+    <div class="secnav">${[['dash','Home','home',UI.view==='dash'],['lists','Lists','list',UI.view==='lists'&&!onKD()&&!onGL()],['dates','Key dates','kdate',onKD()],['shopping','Groceries','apple',shopOn],['pantry','Pantry','bag',UI.view==='pantry'],['home','Recipes','book',['home','recipe','search','edit'].includes(UI.view)],['planner','Meal planner','cal',plannerOn],['bins','Bins','bin',UI.view==='bins'],['baby','Baby girl','bub',UI.view==='baby'],['habits','Ben\'s daily tasks','check',UI.view==='habits']].concat(isMine()?[['graylands','Graylands','edit',onGL()]]:[]).map(x=>{ const k=FK[x[0]]; const open=k&&FOLD[k];
       return `<div class="secg${open?' open':''}"><div class="secrow"><button class="sec${x[3]?' on':''}" data-act="go" data-view="${x[0]}"${x[3]?' aria-current="page"':''}>${ic(x[2])}<span>${x[1]}</span></button>${k?`<button class="fx" data-act="fold" data-k="${k}" aria-expanded="${!!open}" aria-label="${open?'Hide':'Show'} ${x[1]}">${ic('down')}</button>`:''}</div>${open?`<div class="nav subnav${UI.justOpened===k?' anim':''}">${SUB[x[0]]}</div>`:''}</div>` }).join('')}</div>
     ${S.me?`<div class="acct"><span class="muted">${esc(S.me.email||'')}</span><span class="row" style="gap:16px">${S.me.role==='owner'?`<button class="link${UI.view==='people'?' on':''}" data-act="go" data-view="people">People</button>`:''}<button class="link${UI.view==='account'?' on':''}" data-act="go" data-view="account">Change password</button><button class="link" data-act="signout">Sign out</button></span></div>`:''}`;
 }
@@ -1291,65 +1291,6 @@ function datesWidget(){ const dl=S.lists.filter(L=>listHasDates(L)&&!isGL(L)); i
   return `<div class="wg wdates"><div class="wh"><div><h2>${one&&isKD(one)?`<button class="hlink" data-act="go" data-view="dates">${esc(one.name)}</button>`:`<button class="hlink" data-act="openlist" data-id="${esc(one?one.id:'')}">${esc(one?one.name:'Key dates')}</button>`}</h2></div><button class="link wl" data-act="openlist" data-id="${esc(one?one.id:'')}">${one?'Open list':'All lists'}</button></div><div>${up.length?up.map(({i,d})=>`<button class="wrow wbig${daysTo(d)<=3?' soon':''}" data-act="openlist" data-id="${esc(i.list)}"><span class="wd${d===TODAY?' today':''}" style="width:96px">${esc(shortDate(d))}</span><span class="wt">${esc(i.name)}${i.note?` <span class="muted">· ${esc(i.note)}</span>`:''}</span><span class="wn">${esc(dueLabel(d))}</span></button>`).join(''):'<p class="muted" style="margin:0">Nothing in the next two weeks.</p>'}</div></div>` }
 
 
-/* ---------- labour ---------- */
-const LAB_GROUPS=['For labour','For after the birth','For baby','For Ben'];
-const LAB_AFFIRM=['My body knows how to birth my baby.','Each surge brings my baby closer to me.','I breathe in calm and breathe out tension.','I can do anything for one minute.','I trust my body and I trust my baby.','I am strong, I am safe, I am supported.','I soften, I open, I let go.','My baby and I are working together.','I meet each wave and let it pass.','Soon I will hold my baby in my arms.'];
-const LAB_PACK={'For labour':['Hospital card, Medicare card and birth plan','Comfy oversized t-shirt or nightie','Socks and slippers','Lip balm','Hair ties and clip','Water bottle with a straw','Electrolytes and snacks','Long phone charging cable','Headphones and playlist','TENS machine','Diffuser and scent','Heat pack','Massage oil or roller','Glasses'],
- 'For after the birth':['Nursing bras','Maternity pads','High-waisted comfy undies','Breast pads','Nipple cream','Pyjamas that open at the front','Toiletries and towel','Loose going-home outfit'],
- 'For baby':['Bodysuits (3 to 4)','Wondersuits (3 to 4)','Beanie, socks and mittens','Swaddles or wraps (2 to 3)','Nappies and wipes','Going-home outfit','Capsule installed in the car'],
- 'For Ben':['Change of clothes','Snacks and drinks','Toiletries','Phone charger','Swimmers (for the shower or bath)','Coins or app for parking','Pillow']};
-const LAB_STAGES=[
- {k:'Stage one',t:'Early labour',sub:'The latent phase · can last hours or days, especially with a first baby',
-  what:['Your cervix softens and starts to open, up to about 4 to 6 cm.','Contractions are irregular, often mild, and may come and go.','You might lose your mucus plug (a "show") or feel period-like cramps and back ache.'],
-  help:['Diffuser on with lavender and chamomile.','Rest or sleep between contractions if you can. Save your energy.','Eat light meals and keep sipping water.','Warm shower or bath, heat pack on your lower back.','Stay distracted: a walk, a movie, a slow breakfast.','Pop the TENS on early so it builds with you (May likes the bottom row).','Start timing contractions once they settle into a pattern.']},
- {k:'Stage one',t:'Active labour',sub:'About 6 cm to 10 cm · contractions get stronger, longer and closer together',
-  what:['Contractions become regular, around 3 to 4 every 10 minutes, each lasting about a minute.','You need to stop and focus through each one.'],
-  help:['Keep the diffuser going with lavender and chamomile. Take it with you when you head in.','Head in when your care team said to (often contractions about 5 minutes apart, lasting about 1 minute, for an hour).','Stay upright and moving: rock on the ball, sway, lean or kneel over the bed.','Use water: the shower on your back or the bath.','Breathe with a long, slow out-breath. Low sounds, loose jaw, soft shoulders.','Ask Ben for firm counter-pressure on your lower back or hips.','Sip water and go for a wee every hour.','Pain relief options: water, TENS, gas, injections.']},
- {k:'Stage one',t:'Transition',sub:'The last few centimetres · the most intense, and usually the shortest',
-  what:['Contractions are strong and close with short breaks.','You may feel shaky, sick, hot then cold, or think "I can’t do this". That feeling usually means you’re nearly there.'],
-  help:['Switch the diffuser to peppermint.','One contraction at a time. Don’t think about the next one.','Read your affirmations or have Ben say them.','Cool face washer on your face and neck.','Try a new position if you feel stuck.','Keep Ben close and keep the room calm and dim.']},
- {k:'Stage two',t:'Pushing and birth',sub:'From 10 cm until your baby is born · minutes to a couple of hours',
-  what:['You’ll feel a strong urge to bear down with contractions.','There may be a short rest before pushing starts.'],
-  help:['Keep the peppermint going in the diffuser.','Follow your body’s urge and push or breathe your baby down.','Upright, kneeling, on all fours or side-lying can all help.','A warm compress on the perineum can ease stretching.','As baby crowns, listen to your midwife and slow down with short breaths.']},
- {k:'Stage three',t:'The placenta',sub:'Usually within an hour of the birth',
-  what:['Gentle contractions deliver the placenta.','You can have an injection to speed this up (active management). Talk about it with your care team beforehand.'],
-  help:['Skin to skin with your baby straight away.','A first feed helps your uterus contract.','Keep warm, eat something, and soak it in.']}];
-let LAB_DEF=null;
-function labData(){ if(S.labour){ S.labour.pack.forEach(i=>{ if(i.g==='For your partner') i.g='For Ben' }); return S.labour } if(LAB_DEF) return LAB_DEF; const g=n=>({id:rid().slice(-8),name:n,done:false});
-  return LAB_DEF={affirm:LAB_AFFIRM.map(t=>({id:rid().slice(-8),t})),pack:LAB_GROUPS.flatMap(G=>LAB_PACK[G].map(n=>Object.assign(g(n),{g:G})))} }
-/* one-time: move the "hospital bag" heading from another list into the Labour packing list, merging duplicates */
-function labWords(t){ return String(t||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w&&!['and','a','the','for','with','of','x'].includes(w)).map(w=>w.length>3?w.replace(/s$/,''):w) }
-function labMigrate(){ if(!canWrite()||S.mode!=='cloud'||!Store.ready||labMigrate.ran) return; const cur=S.labour; if(cur&&cur.moved) return;
-  let L=null, sec=null; for(const x of S.lists){ const sc=secsOf(x).find(z=>/hospital\s*bag/i.test(z.name||'')); if(sc){ L=x; sec=sc; break } }
-  if(!L) return; labMigrate.ran=true;
-  const its=S.litems.filter(i=>i.list===L.id&&i.sec===sec.id); const d=JSON.parse(JSON.stringify(labData())); let added=0, merged=0;
-  its.forEach(i=>{ const w=labWords(i.name); const hit=w.length&&d.pack.find(p=>{ const pw=labWords(p.name); return w.every(x=>pw.includes(x)) });
-    if(hit){ merged++; if(i.done) hit.done=true; if(i.note&&!hit.note) hit.note=i.note }
-    else if(!d.pack.some(p=>labWords(p.name).join(' ')===w.join(' '))){ added++; d.pack.push({id:rid().slice(-8),name:i.name,done:!!i.done,g:'For labour',note:i.note||''}) } else merged++ });
-  d.moved=true; S.litems=S.litems.filter(i=>!its.includes(i)); its.forEach(i=>Store.del('litems',i.id));
-  L.secs=secsOf(L).filter(z=>z.id!==sec.id); Store.set('lists',L.id,L);
-  saveLab(d); toast(`Moved ${sec.name} from ${L.name}: ${added} added, ${merged} already here.`) }
-function saveLab(d){ S.labour=d; Store.set('settings','labour',Object.assign({id:'labour'},d)); render() }
-function labRow(i,w){ return `<div class="it"><button class="itmain" data-act="labtick" data-id="${esc(i.id)}"><span class="cb${i.done?' on':''}">${i.done?ic('check'):''}</span><span class="nm"><span class="${i.done?'done':''}">${esc(i.name)}</span>${i.note?`<span class="muted">· ${esc(i.note)}</span>`:''}</span></button>${w?`<button class="xbtn" data-act="labrm" data-id="${esc(i.id)}" aria-label="Remove ${esc(i.name)}">${ic('x')}</button>`:''}</div>` }
-function viewLabour(){ const d=labData(); const w=canWrite(); const done=d.pack.filter(i=>i.done).length;
-  const affirm=`<div class="lsec labaff"><div class="lsh"><h3>Affirmations</h3></div><ul class="affl">${d.affirm.map(a=>`<li><span>${esc(a.t)}</span>${w?`<button class="xbtn" data-act="labaffrm" data-id="${esc(a.id)}" aria-label="Remove">${ic('x')}</button>`:''}</li>`).join('')}</ul>
-    ${w?`<form class="row" data-form="labaff" style="margin-top:12px"><label class="search" style="border-radius:6px">${ic('plus')}<input id="labaff" placeholder="Add an affirmation" autocomplete="off"></label></form>`:''}</div>`;
-  const call=`<div class="lsec labcall"><div class="lsh"><h3>Water birth</h3></div><ul class="affl plain">
-    <li><b>Pain relief:</b> warm water eases contractions, and studies show women labouring in water are less likely to need an epidural.</li>
-    <li><b>Easier movement:</b> the water takes your weight, so it’s easier to change position, kneel or squat, which helps the baby move down.</li>
-    <li><b>Calmer labour:</b> feeling relaxed and private lowers stress hormones, and that can help labour progress more smoothly.</li>
-    <li><b>A gentler birth:</b> the warmth softens the perineum and the baby tends to come out more gradually, so some midwives see fewer severe tears.</li>
-    <li><b>Feeling in control:</b> many women say they feel more in charge in the pool, and midwives value that.</li></ul></div>`;
-  const groups=LAB_GROUPS.concat([...new Set(d.pack.map(i=>i.g))].filter(g=>!LAB_GROUPS.includes(g)));
-  const pack=`<div class="lsec"><div class="lsh"><h3>What to pack</h3><span class="row" style="gap:16px"><span class="muted" style="font-size:12px">${done} of ${d.pack.length} packed</span>${w&&done?`<button class="link" data-act="labreset">Untick all</button>`:''}</span></div>
-    <div class="labpack">${groups.map(G=>{ const its=d.pack.filter(i=>i.g===G&&!i.done); if(!its.length) return ''; return `<div><div class="fsec">${esc(G)}</div>${its.map(i=>labRow(i,w)).join('')}</div>` }).join('')}</div>
-    ${done?`<div class="labdone"><button class="link" data-act="labpacked">${UI.labPacked?'Hide':'Show'} packed (${done})</button>${UI.labPacked?`<div class="labpack" style="margin-top:6px">${d.pack.filter(i=>i.done).map(i=>labRow(i,w)).join('')}</div>`:''}</div>`:''}
-    
-    ${w?`<form class="row laddf" data-form="labpack" style="margin-top:14px"><label class="search" style="border-radius:6px">${ic('plus')}<input id="labpack" placeholder="Add to the bag" autocomplete="off"></label><select id="labgrp" class="in" style="width:auto;padding:9px 34px 9px 12px">${groups.map(G=>`<option>${esc(G)}</option>`).join('')}</select></form>`:''}</div>`;
-  const stages=`<h2 class="labh">Stages of labour</h2><div class="labst">${LAB_STAGES.map(x=>`<div class="lsec"><div class="kick">${esc(x.k)}</div><div class="lsh"><h3>${esc(x.t)}</h3></div><p class="muted" style="font-size:12px;margin:0 0 14px">${esc(x.sub)}</p>
-    <div class="labcols"><div><div class="fsec">What’s happening</div><ul class="affl plain">${x.what.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div><div><div class="fsec">What helps</div><ul class="affl plain">${x.help.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div></div></div>`).join('')}</div>`;
-  return `<div class="head"><div class="tg"><div class="kick">You’ve got this</div><h1 class="h1">Labour</h1></div></div>
-    <div class="labtop">${affirm}${call}</div>${pack}${stages}` }
 /* ---------- baby girl ---------- */
 const BABY_GROUPS=['Before we leave hospital','First week home','First month','6 to 8 weeks','Later on'];
 const BABY_TODO={'Before we leave hospital':['Vitamin K and hepatitis B vaccine given','Newborn hearing screen done','Heel prick (newborn bloodspot) test done','Collect her Purple Book','Newborn Child Declaration signed by the midwife','Birth registration details from the hospital','Capsule fitted and harness checked'],
@@ -2069,10 +2010,9 @@ function render(){
   if(locked){ $('#gate').innerHTML=gateHTML(); return }
   if(false){ $('#gate').innerHTML=`<div class="box"><div class="kick">Milton Manor</div><div class="serif">${S.mode==='nokey'?'Open Milton Manor from the family link':'This link no longer opens Milton Manor'}</div><p class="muted" style="margin:0;font-size:14px">${S.mode==='nokey'?'Ask May to send you the link. Once you open it on this device, it will remember you.':'Ask May for the current family link.'}</p></div>`; return }
   renderSide(); renderTop();
-  const v=UI.view==='search'?viewSearch():UI.view==='home'?viewHome():UI.view==='recipe'?viewRecipe():UI.view==='edit'?viewEdit():UI.view==='planner'?viewPlanner():UI.view==='lists'?viewLists():UI.view==='dash'?viewDash():UI.view==='people'?viewPeople():UI.view==='bins'?viewBins():UI.view==='labour'?viewLabour():UI.view==='baby'?viewBaby():UI.view==='habits'?viewHabits():UI.view==='pantry'?viewPantry():UI.view==='account'?viewAccount():viewShopping();
+  const v=UI.view==='search'?viewSearch():UI.view==='home'?viewHome():UI.view==='recipe'?viewRecipe():UI.view==='edit'?viewEdit():UI.view==='planner'?viewPlanner():UI.view==='lists'?viewLists():UI.view==='dash'?viewDash():UI.view==='people'?viewPeople():UI.view==='bins'?viewBins():UI.view==='baby'?viewBaby():UI.view==='habits'?viewHabits():UI.view==='pantry'?viewPantry():UI.view==='account'?viewAccount():viewShopping();
   $('#view').innerHTML=v;
   masonry();
-  if(UI.view==='labour') setTimeout(labMigrate,0);
   for(const id in keepVals){ const el=document.getElementById(id); if(el) el.value=keepVals[id] }
   $('#sheet').innerHTML=sheetHTML();
   if(fid){ const el=document.getElementById(fid); if(el){ el.focus({preventScroll:true}); if(sel&&el.setSelectionRange) try{ el.setSelectionRange(sel[0],sel[1]) }catch(e){} } }
@@ -2124,7 +2064,6 @@ document.addEventListener('click',async e=>{
     case 'binset': UI.binSet=!UI.binSet; UI.binDraft=null; render(); break;
     case 'binadd': readBinDraft(); UI.binDraft.bins.push({id:rid().slice(-6),name:'New bin',colour:'#3d6fb5',freq:'fortnightly',start:''}); render(); break;
     case 'binrm': readBinDraft(); UI.binDraft.bins.splice(+t.dataset.i,1); render(); break;
-    case 'labtick': { const d=labData(); const i=d.pack.find(x=>x.id===id); if(i){ i.done=!i.done; saveLab(d) } break }
     case 'bbtick': { const d=babyData(); const i=d.todo.find(x=>x.id===id); if(i){ i.done=!i.done; saveBaby(d) } break }
     case 'bbrm': { const d=babyData(); d.todo=d.todo.filter(x=>x.id!==id); saveBaby(d); break }
     case 'bbwk': UI.bbWk=+t.dataset.i; render(); break
@@ -2133,10 +2072,6 @@ document.addEventListener('click',async e=>{
     case 'bbcare': UI.bbCare=+t.dataset.i; render(); break
     case 'bbctick': { if(!canWrite()) break; const dn=Object.assign({},careDone()); if(dn[id]) delete dn[id]; else dn[id]=true; saveCare(dn); break }
     case 'bbcclr': { if(!canWrite()) break; const k=t.dataset.k+'-'; const dn=Object.assign({},careDone()); Object.keys(dn).forEach(x=>{ if(x.startsWith(k)) delete dn[x] }); saveCare(dn); break }
-    case 'labpacked': UI.labPacked=!UI.labPacked; render(); break
-    case 'labrm': { const d=labData(); d.pack=d.pack.filter(x=>x.id!==id); saveLab(d); break }
-    case 'labaffrm': { const d=labData(); d.affirm=d.affirm.filter(x=>x.id!==id); saveLab(d); break }
-    case 'labreset': { const d=labData(); d.pack.forEach(i=>i.done=false); saveLab(d); toast('All unticked.'); break }
     case 'binsave': { readBinDraft(); const c=UI.binDraft; if(!c.bins.length){ toast('Add at least one bin.'); break } c.bins.forEach(b=>{ if(b.freq==='fortnightly'&&!b.start) b.start=nextDow(TODAY,+c.day) }); S.bins=c; UI.binDraft=null; UI.binSet=false; Store.set('settings','bins',c); toast('Bin schedule saved.'); render(); break }
     case 'binics': { const blob=new Blob([binsICS()],{type:'text/calendar'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='milton-manor-bins.ics'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove() },1500); break }
     case 'lyearly': { const i=S.litems.find(x=>x.id===id); if(!i) break; i.yearly=!i.yearly; render(); saveLItem(i); toast(i.yearly?'Repeats every year.':'One-off date.'); break }
@@ -2299,8 +2234,6 @@ document.addEventListener('submit',async e=>{
     try{ const {error}=await sb.auth.updateUser({password:a}); if(error){ toast(/different|same/i.test(error.message)?'That is already your password. Choose a new one.':"Couldn't change your password. Try again."); return } $('#np1').value=''; $('#np2').value=''; toast('Password changed.'); go('dash') }catch(err){ toast("Can't connect right now. Try again.") } return }
   if(f==='addperson'){ const v=$('#newperson').value.trim(); if(!v) return; try{ await rpc('cookbook_member_add',{p_email:v}); $('#newperson').value=''; toast(`${v} can now sign in.`); loadPeople() }catch(err){ toast("Couldn't add that email. Check it and try again.") } return }
   if(f==='bbtodo'){ const v=$('#bbtodo').value.trim(); if(!v) return; $('#bbtodo').value=''; const g=$('#bbgrp').value; const d=babyData(); d.todo.push({id:rid().slice(-8),name:v.charAt(0).toUpperCase()+v.slice(1),done:false,g}); saveBaby(d); setTimeout(()=>{ const i=$('#bbtodo'); if(i) i.focus() },30); return }
-  if(f==='labaff'){ const v=$('#labaff').value.trim(); if(!v) return; $('#labaff').value=''; const d=labData(); d.affirm.push({id:rid().slice(-8),t:v}); saveLab(d); setTimeout(()=>{ const i=$('#labaff'); if(i) i.focus() },30); return }
-  if(f==='labpack'){ const v=$('#labpack').value.trim(); if(!v) return; $('#labpack').value=''; const g=$('#labgrp').value; const d=labData(); d.pack.push({id:rid().slice(-8),name:v.charAt(0).toUpperCase()+v.slice(1),done:false,g}); saveLab(d); setTimeout(()=>{ const i=$('#labpack'); if(i) i.focus() },30); return }
   if(f==='newlist'){ const v=$('#newlist').value.trim(); if(!v) return; $('#newlist').value=''; newList(v); return }
   if(f==='renlist'){ const v=$('#renlist').value.trim(); const L=S.lists.find(x=>x.id===UI.lid); UI.lrename=false; if(L&&v&&v!==L.name){ L.name=v; Store.set('lists',L.id,L); toast(`Renamed to ${v}.`) } render(); return }
   if(f==='pnadd'){ const v=$('#pnname').value.trim(); if(!v) return; const pid=Store.newId('pantry'); const dt=$('#pndate').value; const doc={name:v.charAt(0).toUpperCase()+v.slice(1),qty:'',loc:$('#pnloc').value,date:dt,dtype:dt?'best_before':'none',cat:'other',note:'',at:Date.now()}; S.pantry.push(Object.assign({id:pid},doc)); $('#pnname').value=''; $('#pndate').value=''; render(); Store.set('pantry',pid,doc); return }
