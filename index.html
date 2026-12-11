@@ -426,6 +426,7 @@ body.secsorting{user-select:none;-webkit-user-select:none;cursor:grabbing}
 @media (max-width:860px){.plhab{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px 18px;padding:0 16px 4px}.plhabc{flex:0 0 72%;scroll-snap-align:start}.placts{grid-template-columns:1fr}.pltrack span{font-size:8.5px;letter-spacing:.04em}.pltrack em{font-size:7px;padding:1px 5px}.plhead h3{font-size:26px}}
 .bbtabs{display:flex;flex-wrap:wrap;gap:6px}
 .bbtabs button{padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.carenum{margin:4px 0 0;padding:0 0 0 20px;display:flex;flex-direction:column;gap:9px;font-size:13px}
 .bbtabs button.on{background:var(--fg);border-color:var(--fg);color:var(--on-fg)}
 .bbstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:6px 0 4px}
 .bbstats>div{background:var(--bg);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
@@ -1479,36 +1480,22 @@ function playHTML(){ const auto=playAgeStage(); const si=UI.bbPlay!=null?UI.bbPl
   </div>` }
 /* ---------- baby girl: daily care checklists (ticks reset each day) ---------- */
 const CARE=[
- {k:'am',t:'Morning set-up',i:'About 5 minutes, so the rest of the day runs itself.',g:[['',['Empty the steriliser and pack clean bottles, teats, rings and caps into a clean sealed container','Boil the kettle with fresh tap water for the day’s feeds and let it cool','Fill sterilised bottles with cooled boiled water, seal with ring and disc, and pop them in the fridge (use within 24 hours)']]]},
- {k:'nappy',t:'Nappy change',i:'Before or after each feed, and whenever she’s wet or dirty. Expect 6 to 8 or more wet nappies a day in the newborn weeks. Clear the ticks to run it again.',g:[
-  ['Before you start',['Wash or sanitise your hands','Get everything within arm’s reach: nappy, wipes, cream, mat, spare clothes, nappy bag','One hand on her at all times on the change table. Never step away']],
-  ['The change',['Lay her on the mat and undo the dirty nappy','Use the front of the nappy to wipe away most of any poo, then fold it under her','Wipe front to back, getting into all the creases','Gently lift by the ankles, slide out the dirty nappy and roll it up','Let her skin air-dry for a minute if you can','Barrier cream if there’s any redness','Slide the clean nappy under and fasten snugly, two fingers’ room at the waist','Fold the front down below the umbilical stump until it falls off','Run a finger round the leg cuffs so the frills sit outward']],
-  ['After',['Put her somewhere safe: cot, bassinet or floor mat','Bin the nappy and wipes','Wash your hands']]]},
- {k:'wash',t:'Bottle washing',i:'After every feed. Clear the ticks to run it again.',g:[['',['Tip out any leftover milk. Never save it for the next feed','Pull every bottle apart: bottle, teat, ring, cap, disc, valves','Rinse everything in cold running water','Wash in hot soapy water with a bottle brush, scrubbing the base and the thread','Squeeze soapy water through the teat holes, then rinse clean water through','Rinse everything thoroughly','Stand on a clean drying rack, or straight into the steriliser']]]},
- {k:'steri',t:'Sterilising',i:'Keep sterilising all bottle gear until she’s 12 months old. Wash everything first.',g:[
-  ['Steam steriliser',['Add the amount of water the manual says','Load bottles upside down, teats and small parts in the tray','Run the cycle and keep the lid shut until you need them','Re-sterilise anything not used in time (24 hours if stored in the fridge)']],
-  ['Boiling',['Everything in a large pot, fully under water with no air bubbles trapped','Bring to the boil and boil for 5 minutes','Let it cool in the pot until you can touch it. Keep other children away','Lift out with clean hands or tongs, put together and store in a clean sealed container in the fridge','Use within 24 hours or sterilise again']]]},
- {k:'prep',t:'Bottle prep',i:'Make each bottle fresh, just before the feed. Clear the ticks for the next one.',g:[
-  ['',['Wipe the bench and wash your hands with soap','Check the formula tin’s use-by and how long it’s been open','Take a bottle of cooled boiled water from the fridge, or use freshly boiled water cooled to lukewarm','Check the water level against the tin’s chart','Add the exact number of level scoops with the tin’s own scoop, levelled, not packed','Teat, ring and cap on, then shake until fully dissolved','Warm if needed by standing it in a jug of warm water. Never the microwave','Test a few drops on the inside of your wrist: lukewarm, not hot','Feed, and throw out anything left within 1 hour','Close the tin tightly and keep the scoop dry']],
-  ['Going out',['Pack cooled boiled water in sterilised bottles and pre-measured powder in a clean dry container, and mix at feed time','Or take ready-to-drink formula']]]},
- {k:'caddy',t:'Baby caddy',i:'Restock each evening so night feeds and changes are easy.',g:[
-  ['Nappy station',['Nappies (8 to 10)','Wipes, one open pack and a spare','Barrier cream','Disposable change mats or a clean cloth','Nappy bags','Hand sanitiser']],
-  ['Feeding',['Burp cloths or muslins (3 to 4)','Bibs','Clean dummy and case','Water bottle and a snack for you']],
-  ['Clothes and comfort',['Spare onesie and singlet','Spare swaddle or wrap','Socks or mittens']],
-  ['Care bits',['Nail file or clippers','Cotton balls or soft cloths','Thermometer','Phone charger']]]},
- {k:'pm',t:'End of day',i:'Reset everything so night feeds are easy.',g:[['',['Wash and sterilise every bottle used today','Set up bottles of cooled boiled water for overnight feeds','Restock the baby caddy','Restock the change table: nappies, wipes, cream, spare outfit','Empty the nappy bin if it’s more than half full','Check the formula tin has enough for tomorrow, or add it to Groceries','Put a load of baby washing on, or move it to the dryer','Lay out tomorrow morning’s outfit','Set up the night feed spot: dim light, burp cloth, water for you']]]}];
+ {k:'am',t:'Morning',g:[['',['Put washing on','Wash and sterilise today’s bottles','Set up today’s bottles: boil water, fill bottles, into the fridge']]]},
+ {k:'feed',t:'Feed time',i:'Nappy, feed, burp, settle',g:[['',['Heat up the bottle','Set out nappy, wipes and cream next to change table','Set out feeding pillow, muslin cloths on the pillow, bib on baby','1st nappy change','Feed 3/4 the bottle','2nd nappy change','Put in swaddle or clothes','Finish the feed, then burp','Settle and put in bassinet','Pump and fridge the milk','Wash the pump and bottles']]]},
+ {k:'settle',t:'Settling a fussy baby',plain:true,g:[['',['Check: hungry, wet, wind, temperature','Dim lights, quiet','Massage','Rock or sway','Shush or white noise','Heat pack to warm cot','Rhythmic pats','Dummy','Warm bath','Go outside']]]},
+ {k:'pm',t:'Evening',g:[['',['Wash and sterilise today’s bottles','Set up overnight bottles: boil water, fill bottles, into the fridge','Empty nappy bin','Check formula for tomorrow']],['Restock change table and baby caddy',['Nappies, wipes, cream, bin bags, sanitiser','Burp cloths, bibs, spare outfit and swaddle']]]}];
 const careIds=c=>{ let n=0; return c.g.map(([h,its])=>[h,its.map(t=>[c.k+'-'+(n++),t])]) };
 const careDone=()=>((S.bbday||{})[TODAY]||{}).done||{};
 function careHTML(){ const w=canWrite(); const ci=Math.min(UI.bbCare||0,CARE.length-1), C=CARE[ci]; const dn=careDone();
-  const cnt=c=>{ const ids=careIds(c).flatMap(x=>x[1]); return [ids.filter(([id])=>dn[id]).length,ids.length] };
+  const cnt=c=>{ if(c.plain) return [0,0]; const ids=careIds(c).flatMap(x=>x[1]); return [ids.filter(([id])=>dn[id]).length,ids.length] };
   const [d,t]=cnt(C);
   const row=([id,txt])=>{ const on=!!dn[id]; return `<div class="it"><button class="itmain" data-act="bbctick" data-id="${id}"${w?'':' disabled'}><span class="cb${on?' on':''}">${on?ic('check'):''}</span><span class="nm"><span class="${on?'done':''}">${esc(txt)}</span></span></button></div>` };
   return `<h2 class="labh">Daily care</h2><div class="lsec bbweeks"><div class="bbtabs">${CARE.map((c,i)=>{ const [a,b]=cnt(c); return `<button class="${i===ci?'on':''}" data-act="bbcare" data-i="${i}">${esc(c.t)}${a?` · ${a===b?'✓':a+'/'+b}`:''}</button>` }).join('')}</div>
-    <div class="kick" style="margin-top:22px">Today</div><div class="lsh"><h3>${esc(C.t)}</h3><span class="muted" style="font-size:12px">${d} of ${t} done</span></div>
-    <p style="font-size:12.5px;line-height:1.55;margin:0 0 6px">${esc(C.i)}</p>
-    ${careIds(C).map(([h,its])=>`${h?`<div class="fsec">${esc(h)}</div>`:''}${its.map(row).join('')}`).join('')}
-    <div class="labdone row" style="justify-content:space-between">${w&&d?`<button class="link" data-act="bbcclr" data-k="${C.k}">Clear ticks</button>`:'<span></span>'}<span class="muted" style="font-size:11px">Ticks reset each morning</span></div>
-    <p class="muted" style="font-size:11px;line-height:1.6;margin:14px 0 0">Based on <a href="https://raisingchildren.net.au/newborns/breastfeeding-bottle-feeding/bottle-feeding/formula-making-storing-transporting" target="_blank" rel="noopener">Raising Children Network</a> guidance. Always follow the instructions on your formula tin and steriliser.</p></div>` }
+    <div class="lsh" style="margin-top:22px"><h3>${esc(C.t)}</h3>${C.plain?'':`<span class="muted" style="font-size:12px">${d} of ${t} done</span>`}</div>
+    ${C.i?`<p class="muted" style="font-style:italic;font-size:13px;line-height:1.55;margin:0 0 6px">${esc(C.i)}</p>`:''}
+    ${C.plain?`<p class="muted" style="font-size:12px;margin:0 0 6px">Try one at a time</p><ol class="carenum">${careIds(C)[0][1].map(([,x])=>`<li>${esc(x)}</li>`).join('')}</ol>`:careIds(C).map(([h,its])=>`${h?`<div class="fsec">${esc(h)}</div>`:''}${its.map(row).join('')}`).join('')}
+    ${C.plain?'':`<div class="labdone row" style="justify-content:space-between">${w&&d?`<button class="link" data-act="bbcclr" data-k="${C.k}">Clear ticks</button>`:'<span></span>'}<span class="muted" style="font-size:11px">Ticks reset each morning</span></div>`}
+    <p class="muted" style="font-size:11px;line-height:1.6;margin:14px 0 0">Follow your formula tin and steriliser instructions. Based on <a href="https://raisingchildren.net.au/newborns/breastfeeding-bottle-feeding/bottle-feeding/formula-making-storing-transporting" target="_blank" rel="noopener">Raising Children Network</a> guidance.</p></div>` }
 function saveCare(done){ const doc={done}; S.bbday=S.bbday||{}; S.bbday[TODAY]=Object.assign({id:TODAY},doc); render(); Store.set('babyday',TODAY,doc) }
 function viewBaby(){ const d=babyData(); const w=canWrite(); const a=d.about||{}; const done=d.todo.filter(i=>i.done).length;
   const ph={born:'e.g. 2 Dec 2026',weight:'kg',length:'cm',head:'cm',time:'e.g. 4.12am'};
