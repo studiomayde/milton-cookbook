@@ -1424,6 +1424,7 @@ function playHTML(){ const auto=playAgeStage(); const si=UI.bbPlay!=null?UI.bbPl
 const CARE=[
  {k:'am',t:'Morning',g:[['',['Wash and sterilise today’s bottles','Set up today’s bottles: boil water, fill bottles, into the fridge','Put washing on']]]},
  {k:'feed',t:'Feed times',num:true,i:'Nappy, feed, burp, settle',g:[['',['Heat up the bottle','Set out nappy and wipes next to change table','Set out feeding pillow, muslin cloths on the pillow, bib on baby','1st nappy change','Feed 3/4 the bottle','2nd nappy change then put in swaddle/clothes','Finish the feed, then burp','(Awake time: tummy time)','Settle and put in bassinet','Pump and fridge the milk','Wash the pump and bottles']]]},
+ {k:'aft',t:'Afternoon',g:[['',['Tummy time']]]},
  {k:'pm',t:'Evening',g:[['',['Bath time','Read a book','Wash and sterilise today’s bottles','Set up overnight bottles: boil water, fill bottles, into the fridge','Empty nappy bin','Check formula for tomorrow']],['Restock change table and baby caddy',['Nappies, wipes, cream, bin bags, sanitiser, burp cloths, bibs, spare outfit and swaddle']]]},
  {k:'settle',t:'Settling a fussy baby',plain:true,g:[['',['Check: hungry, wet, wind, temperature','Dim lights, quiet','Shush or white noise','Heat pack to warm cot','Rock or sway','Massage','Rhythmic pats','Dummy','Warm bath','Go outside']]]}];
 const careIds=c=>{ let n=0; return c.g.map(([h,its])=>[h,its.map(t=>[c.k+'-'+(n++),t])]) };
