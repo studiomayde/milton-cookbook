@@ -1436,8 +1436,7 @@ function careHTML(){ const w=canWrite(); const ci=Math.min(UI.bbCare||0,CARE.len
     <div class="lsh" style="margin-top:22px"><h3>${esc(C.t)}</h3>${C.plain?'':`<span class="muted" style="font-size:12px">${d} of ${t} done</span>`}</div>
     ${C.i?`<p class="muted" style="font-style:italic;font-size:13px;line-height:1.55;margin:0 0 6px">${esc(C.i)}</p>`:''}
     ${C.plain?`<p class="muted" style="font-size:12px;margin:0 0 6px">Try one at a time</p><ol class="carenum">${careIds(C)[0][1].map(([,x])=>`<li>${esc(x)}</li>`).join('')}</ol>`:careIds(C).map(([h,its])=>`${h?`<div class="fsec">${esc(h)}</div>`:''}${its.map(row).join('')}`).join('')}
-    ${C.plain?'':`<div class="labdone row" style="justify-content:space-between">${w&&d?`<button class="link" data-act="bbcclr" data-k="${C.k}">Clear ticks</button>`:'<span></span>'}<span class="muted" style="font-size:11px">Ticks reset each morning</span></div>`}
-    <p class="muted" style="font-size:11px;line-height:1.6;margin:14px 0 0">Follow your formula tin and steriliser instructions. Based on <a href="https://raisingchildren.net.au/newborns/breastfeeding-bottle-feeding/bottle-feeding/formula-making-storing-transporting" target="_blank" rel="noopener">Raising Children Network</a> guidance.</p></div>` }
+    ${C.plain?'':`<div class="labdone row" style="justify-content:space-between">${w&&d?`<button class="link" data-act="bbcclr" data-k="${C.k}">Clear ticks</button>`:'<span></span>'}<span class="muted" style="font-size:11px">Ticks reset each morning</span></div>`}</div>` }
 function saveCare(done){ const doc={done}; S.bbday=S.bbday||{}; S.bbday[TODAY]=Object.assign({id:TODAY},doc); render(); Store.set('babyday',TODAY,doc) }
 function viewBaby(){ const d=babyData(); const w=canWrite(); const a=d.about||{}; const done=d.todo.filter(i=>i.done).length;
   const ph={born:'e.g. 2 Dec 2026',weight:'kg',length:'cm',head:'cm',time:'e.g. 4.12am'};
