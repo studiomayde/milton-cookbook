@@ -940,7 +940,6 @@ function renderSide(){ setTimeout(()=>{ UI.justOpened=null },0);
   const SUB={lists:`
       <button class="ni${UI.view==='lists'&&!UI.lid&&!UI.lfav?' on':''}" data-act="openlist" data-id=""><span>All lists</span><span>${sortedLists().length}</span></button>
       <button class="ni${UI.view==='lists'&&!UI.lid&&UI.lfav?' on':''}" data-act="listfavs"><span>Favourites</span><span>${sortedLists().filter(x=>x.fav).length}</span></button>
-      <button class="ni${UI.view==='baby'?' on':''}" data-act="go" data-view="baby"><span>Kaia</span><span></span></button>
       <div style="height:12px"></div>
       ${sortedLists().map(L=>{ const on=UI.view==='lists'&&UI.lid===L.id; const dr=canWrite(); return `<button class="ni${on?' on':''}" data-act="openlist" data-id="${esc(L.id)}"${dr?` data-lstid="${esc(L.id)}" title="Drag to reorder"`:''}><span>${dr?`<span class="cgrip">${ic('grip')}</span>`:''}${esc(L.name)}${L.fav?` <span class="lheart">${ic('heart')}</span>`:''}</span><span>${itemsOf(L.id).filter(i=>!i.done).length}</span></button>` }).join('')}
       ${canWrite()?(UI.addingList?`<form class="addcol" data-form="sidelist">${ic('plus')}<input id="sidelist" placeholder="List name" autocomplete="off"></form>`:`<button class="addcol" data-act="addlist">${ic('plus')} New list</button>`):''}`,home:`
@@ -952,7 +951,7 @@ function renderSide(){ setTimeout(()=>{ UI.justOpened=null },0);
   const FK={lists:'lists',home:'recipes'};
   $('#side').innerHTML=`
     <button class="logo" data-act="go" data-view="dash">Milton Manor</button>
-    <div class="secnav">${[['dash','Home','home',UI.view==='dash'],['lists','Lists','list',(UI.view==='lists'&&!onKD()&&!onGL())||UI.view==='baby'],['dates','Key dates','kdate',onKD()],['shopping','Groceries','apple',shopOn],['pantry','Pantry','bag',UI.view==='pantry'],['home','Recipes','book',['home','recipe','search','edit'].includes(UI.view)],['planner','Meal planner','cal',plannerOn],['bins','Bins','bin',UI.view==='bins'],['habits','Ben\'s daily tasks','check',UI.view==='habits']].concat(isMine()?[['graylands','Graylands','edit',onGL()]]:[]).map(x=>{ const k=FK[x[0]]; const open=k&&FOLD[k];
+    <div class="secnav">${[['dash','Home','home',UI.view==='dash'],['lists','Lists','list',UI.view==='lists'&&!onKD()&&!onGL()],['baby','Kaia','bub',UI.view==='baby'],['dates','Key dates','kdate',onKD()],['shopping','Groceries','apple',shopOn],['pantry','Pantry','bag',UI.view==='pantry'],['home','Recipes','book',['home','recipe','search','edit'].includes(UI.view)],['planner','Meal planner','cal',plannerOn],['bins','Bins','bin',UI.view==='bins'],['habits','Ben\'s daily tasks','check',UI.view==='habits']].concat(isMine()?[['graylands','Graylands','edit',onGL()]]:[]).map(x=>{ const k=FK[x[0]]; const open=k&&FOLD[k];
       return `<div class="secg${open?' open':''}"><div class="secrow"><button class="sec${x[3]?' on':''}" data-act="go" data-view="${x[0]}"${x[3]?' aria-current="page"':''}>${ic(x[2])}<span>${x[1]}</span></button>${k?`<button class="fx" data-act="fold" data-k="${k}" aria-expanded="${!!open}" aria-label="${open?'Hide':'Show'} ${x[1]}">${ic('down')}</button>`:''}</div>${open?`<div class="nav subnav${UI.justOpened===k?' anim':''}">${SUB[x[0]]}</div>`:''}</div>` }).join('')}</div>
     ${S.me?`<div class="acct"><span class="muted">${esc(S.me.email||'')}</span><span class="row" style="gap:16px">${S.me.role==='owner'?`<button class="link${UI.view==='people'?' on':''}" data-act="go" data-view="people">People</button>`:''}<button class="link${UI.view==='account'?' on':''}" data-act="go" data-view="account">Change password</button><button class="link" data-act="signout">Sign out</button></span></div>`:''}`;
 }
@@ -961,7 +960,7 @@ function renderTop(){
   const share=UI.view==='shopping';
   $('#mtop').innerHTML=`<span class="row" style="gap:10px;flex-wrap:nowrap"><button class="btn icon mburger" data-act="menu" aria-label="Menu">${ic('menu')}</button><button class="logo" data-act="go" data-view="dash">Milton Manor</button></span>
     ${share?`<button class="btn icon" data-act="sharelist" aria-label="Copy list">${ic('share')}</button>`:''}`;
-  const t=(v,label,icon)=>{ const on=v==='dates'?onKD():v==='lists'?(UI.view==='lists'&&!onKD()&&!onGL())||UI.view==='baby':UI.view===v; return `<button class="${on?'on':''}" data-act="go" data-view="${v}"${on?' aria-current="page"':''}>${ic(icon)}<span>${label}</span></button>` };
+  const t=(v,label,icon)=>{ const on=v==='dates'?onKD():v==='lists'?UI.view==='lists'&&!onKD()&&!onGL():UI.view===v; return `<button class="${on?'on':''}" data-act="go" data-view="${v}"${on?' aria-current="page"':''}>${ic(icon)}<span>${label}</span></button>` };
   $('#tabbar').innerHTML=t('dash','Home','home')+t('lists','Lists','list')+t('dates','Key dates','kdate')+t('shopping','Groceries','apple');
 }
 
