@@ -426,6 +426,7 @@ body.secsorting{user-select:none;-webkit-user-select:none;cursor:grabbing}
 @media (max-width:860px){.plhab{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px 18px;padding:0 16px 4px}.plhabc{flex:0 0 72%;scroll-snap-align:start}.placts{grid-template-columns:1fr}.pltrack span{font-size:8.5px;letter-spacing:.04em}.pltrack em{font-size:7px;padding:1px 5px}.plhead h3{font-size:26px}}
 .bbtabs{display:flex;flex-wrap:wrap;gap:6px}
 .bbtabs button{padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.carei{width:20px;flex:none;font-size:12px;color:var(--muted);text-align:right;margin-right:-2px}
 .carenum{margin:4px 0 0;padding:0 0 0 20px;display:flex;flex-direction:column;gap:9px;font-size:13px}
 .bbtabs button.on{background:var(--fg);border-color:var(--fg);color:var(--on-fg)}
 .bbstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:6px 0 4px}
@@ -1422,7 +1423,7 @@ function playHTML(){ const auto=playAgeStage(); const si=UI.bbPlay!=null?UI.bbPl
 /* ---------- baby girl: daily care checklists (ticks reset each day) ---------- */
 const CARE=[
  {k:'am',t:'Morning',g:[['',['Wash and sterilise today’s bottles','Set up today’s bottles: boil water, fill bottles, into the fridge','Put washing on']]]},
- {k:'feed',t:'Feed time',i:'Nappy, feed, burp, settle',g:[['',['Heat up the bottle','Set out nappy and wipes next to change table','Set out feeding pillow, muslin cloths on the pillow, bib on baby','1st nappy change','Feed 3/4 the bottle','2nd nappy change then put in swaddle/clothes','Finish the feed, then burp','(Awake time: tummy time)','Settle and put in bassinet','Pump and fridge the milk','Wash the pump and bottles']]]},
+ {k:'feed',t:'Feed times',num:true,i:'Nappy, feed, burp, settle',g:[['',['Heat up the bottle','Set out nappy and wipes next to change table','Set out feeding pillow, muslin cloths on the pillow, bib on baby','1st nappy change','Feed 3/4 the bottle','2nd nappy change then put in swaddle/clothes','Finish the feed, then burp','(Awake time: tummy time)','Settle and put in bassinet','Pump and fridge the milk','Wash the pump and bottles']]]},
  {k:'settle',t:'Settling a fussy baby',plain:true,g:[['',['Check: hungry, wet, wind, temperature','Dim lights, quiet','Shush or white noise','Heat pack to warm cot','Rock or sway','Massage','Rhythmic pats','Dummy','Warm bath','Go outside']]]},
  {k:'pm',t:'Evening',g:[['',['Bath time','Read a book','Wash and sterilise today’s bottles','Set up overnight bottles: boil water, fill bottles, into the fridge','Empty nappy bin','Check formula for tomorrow']],['Restock change table and baby caddy',['Nappies, wipes, cream, bin bags, sanitiser, burp cloths, bibs, spare outfit and swaddle']]]}];
 const careIds=c=>{ let n=0; return c.g.map(([h,its])=>[h,its.map(t=>[c.k+'-'+(n++),t])]) };
@@ -1430,7 +1431,7 @@ const careDone=()=>((S.bbday||{})[TODAY]||{}).done||{};
 function careHTML(){ const w=canWrite(); const ci=Math.min(UI.bbCare||0,CARE.length-1), C=CARE[ci]; const dn=careDone();
   const cnt=c=>{ if(c.plain) return [0,0]; const ids=careIds(c).flatMap(x=>x[1]); return [ids.filter(([id])=>dn[id]).length,ids.length] };
   const [d,t]=cnt(C);
-  const row=([id,txt])=>{ const on=!!dn[id]; return `<div class="it"><button class="itmain" data-act="bbctick" data-id="${id}"${w?'':' disabled'}><span class="cb${on?' on':''}">${on?ic('check'):''}</span><span class="nm"><span class="${on?'done':''}">${esc(txt)}</span></span></button></div>` };
+  const row=([id,txt],n)=>{ const on=!!dn[id]; return `<div class="it"><button class="itmain" data-act="bbctick" data-id="${id}"${w?'':' disabled'}>${C.num?`<span class="carei">${n+1}.</span>`:''}<span class="cb${on?' on':''}">${on?ic('check'):''}</span><span class="nm"><span class="${on?'done':''}">${esc(txt)}</span></span></button></div>` };
   return `<h2 class="labh">Daily care</h2><div class="lsec bbweeks"><div class="bbtabs">${CARE.map((c,i)=>{ const [a,b]=cnt(c); return `<button class="${i===ci?'on':''}" data-act="bbcare" data-i="${i}">${esc(c.t)}${a?` · ${a===b?'✓':a+'/'+b}`:''}</button>` }).join('')}</div>
     <div class="lsh" style="margin-top:22px"><h3>${esc(C.t)}</h3>${C.plain?'':`<span class="muted" style="font-size:12px">${d} of ${t} done</span>`}</div>
     ${C.i?`<p class="muted" style="font-style:italic;font-size:13px;line-height:1.55;margin:0 0 6px">${esc(C.i)}</p>`:''}
