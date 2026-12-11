@@ -940,7 +940,7 @@ function renderSide(){ setTimeout(()=>{ UI.justOpened=null },0);
   const SUB={lists:`
       <button class="ni${UI.view==='lists'&&!UI.lid&&!UI.lfav?' on':''}" data-act="openlist" data-id=""><span>All lists</span><span>${sortedLists().length}</span></button>
       <button class="ni${UI.view==='lists'&&!UI.lid&&UI.lfav?' on':''}" data-act="listfavs"><span>Favourites</span><span>${sortedLists().filter(x=>x.fav).length}</span></button>
-      <button class="ni${UI.view==='baby'?' on':''}" data-act="go" data-view="baby"><span>Baby girl</span><span></span></button>
+      <button class="ni${UI.view==='baby'?' on':''}" data-act="go" data-view="baby"><span>Kaia</span><span></span></button>
       <div style="height:12px"></div>
       ${sortedLists().map(L=>{ const on=UI.view==='lists'&&UI.lid===L.id; const dr=canWrite(); return `<button class="ni${on?' on':''}" data-act="openlist" data-id="${esc(L.id)}"${dr?` data-lstid="${esc(L.id)}" title="Drag to reorder"`:''}><span>${dr?`<span class="cgrip">${ic('grip')}</span>`:''}${esc(L.name)}${L.fav?` <span class="lheart">${ic('heart')}</span>`:''}</span><span>${itemsOf(L.id).filter(i=>!i.done).length}</span></button>` }).join('')}
       ${canWrite()?(UI.addingList?`<form class="addcol" data-form="sidelist">${ic('plus')}<input id="sidelist" placeholder="List name" autocomplete="off"></form>`:`<button class="addcol" data-act="addlist">${ic('plus')} New list</button>`):''}`,home:`
@@ -1460,7 +1460,7 @@ function viewBaby(){ const d=babyData(); const w=canWrite(); const a=d.about||{}
     <p class="muted" style="font-size:11px;margin:16px 0 0">Every baby is different. These are rough ranges, not targets.</p></div>`;
   const cues=`<h2 class="labh">Reading her cues</h2><div class="cuegrid">${CUES.map(([k,t,l,d])=>`<div class="lsec cue"><svg class="cueic" viewBox="0 0 48 48" aria-hidden="true">${CUE_FACE[k]}</svg><h3>${esc(t)}</h3><div class="fsec">Looks like</div><p>${esc(l)}</p><div class="fsec">What to do</div><p>${esc(d)}</p></div>`).join('')}</div>`;
   const note=`<p class="muted" style="font-size:11px;line-height:1.6;margin:22px 0 0">A general guide only. Your midwife, child health nurse and GP know her best.</p>`;
-  return `<div class="head"><div class="tg"><div class="kick">Welcome home</div><h1 class="h1">Baby girl</h1></div></div>
+  return `<div class="head"><div class="tg"><div class="kick">Welcome home</div><h1 class="h1">Kaia</h1></div></div>
     ${careHTML()}<div style="height:20px"></div>${todo}${weeks}${playHTML()}${cues}<div style="height:20px"></div>${urgent}<div style="height:20px"></div>${help}${note}` }
 document.addEventListener('change',e=>{ const t=e.target; if(!t) return;
   if(t.id==='pnfile'){ const fs=t.files; panScan(fs); t.value=''; return }
