@@ -426,6 +426,7 @@ body.secsorting{user-select:none;-webkit-user-select:none;cursor:grabbing}
 @media (max-width:860px){.plhab{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px 18px;padding:0 16px 4px}.plhabc{flex:0 0 72%;scroll-snap-align:start}.placts{grid-template-columns:1fr}.pltrack span{font-size:8.5px;letter-spacing:.04em}.pltrack em{font-size:7px;padding:1px 5px}.plhead h3{font-size:26px}}
 .bbtabs{display:flex;flex-wrap:wrap;gap:6px}
 .bbtabs button{padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.carenum{margin:4px 0 0;padding:0 0 0 20px;display:flex;flex-direction:column;gap:9px;font-size:13px}
 .bbtabs button.on{background:var(--fg);border-color:var(--fg);color:var(--on-fg)}
 .bbstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:6px 0 4px}
 .bbstats>div{background:var(--bg);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
@@ -1477,6 +1478,25 @@ function playHTML(){ const auto=playAgeStage(); const si=UI.bbPlay!=null?UI.bbPl
     <div class="placts">${S2.a.map(([k,t,d])=>`<div class="plact">${pic(k,S2.hue)}<div><b>${esc(t)}</b><p>${esc(d)}</p></div></div>`).join('')}</div>
     <p class="muted" style="font-size:11px;line-height:1.6;margin:18px 0 0">Every baby develops at her own pace. Most babies can do these things by the end of the stage, so it’s normal not to see them all yet. If she’s missing several, or loses a skill she had, mention it at her next child health check. Based on the <a href="https://www.cdc.gov/act-early/milestones/index.html" target="_blank" rel="noopener">CDC milestones</a>, <a href="https://www.health.gov.au/topics/physical-activity-and-exercise/physical-activity-and-exercise-guidelines-for-all-australians/for-infants-toddlers-and-preschoolers-birth-to-5-years" target="_blank" rel="noopener">Australia’s movement guidelines</a> and <a href="https://developingchild.harvard.edu/science/key-concepts/serve-and-return/" target="_blank" rel="noopener">Harvard’s serve and return research</a>.</p>
   </div>` }
+/* ---------- baby girl: daily care checklists (ticks reset each day) ---------- */
+const CARE=[
+ {k:'am',t:'Morning',g:[['',['Put washing on','Wash and sterilise today’s bottles','Set up today’s bottles: boil water, fill bottles, into the fridge']]]},
+ {k:'feed',t:'Feed time',i:'Nappy, feed, burp, settle',g:[['',['Heat up the bottle','Set out nappy, wipes and cream next to change table','Set out feeding pillow, muslin cloths on the pillow, bib on baby','1st nappy change','Feed 3/4 the bottle','2nd nappy change','Put in swaddle or clothes','Finish the feed, then burp','Settle and put in bassinet','Pump and fridge the milk','Wash the pump and bottles']]]},
+ {k:'settle',t:'Settling a fussy baby',plain:true,g:[['',['Check: hungry, wet, wind, temperature','Dim lights, quiet','Massage','Rock or sway','Shush or white noise','Heat pack to warm cot','Rhythmic pats','Dummy','Warm bath','Go outside']]]},
+ {k:'pm',t:'Evening',g:[['',['Wash and sterilise today’s bottles','Set up overnight bottles: boil water, fill bottles, into the fridge','Empty nappy bin','Check formula for tomorrow']],['Restock change table and baby caddy',['Nappies, wipes, cream, bin bags, sanitiser','Burp cloths, bibs, spare outfit and swaddle']]]}];
+const careIds=c=>{ let n=0; return c.g.map(([h,its])=>[h,its.map(t=>[c.k+'-'+(n++),t])]) };
+const careDone=()=>((S.bbday||{})[TODAY]||{}).done||{};
+function careHTML(){ const w=canWrite(); const ci=Math.min(UI.bbCare||0,CARE.length-1), C=CARE[ci]; const dn=careDone();
+  const cnt=c=>{ if(c.plain) return [0,0]; const ids=careIds(c).flatMap(x=>x[1]); return [ids.filter(([id])=>dn[id]).length,ids.length] };
+  const [d,t]=cnt(C);
+  const row=([id,txt])=>{ const on=!!dn[id]; return `<div class="it"><button class="itmain" data-act="bbctick" data-id="${id}"${w?'':' disabled'}><span class="cb${on?' on':''}">${on?ic('check'):''}</span><span class="nm"><span class="${on?'done':''}">${esc(txt)}</span></span></button></div>` };
+  return `<h2 class="labh">Daily care</h2><div class="lsec bbweeks"><div class="bbtabs">${CARE.map((c,i)=>{ const [a,b]=cnt(c); return `<button class="${i===ci?'on':''}" data-act="bbcare" data-i="${i}">${esc(c.t)}${a?` · ${a===b?'✓':a+'/'+b}`:''}</button>` }).join('')}</div>
+    <div class="lsh" style="margin-top:22px"><h3>${esc(C.t)}</h3>${C.plain?'':`<span class="muted" style="font-size:12px">${d} of ${t} done</span>`}</div>
+    ${C.i?`<p class="muted" style="font-style:italic;font-size:13px;line-height:1.55;margin:0 0 6px">${esc(C.i)}</p>`:''}
+    ${C.plain?`<p class="muted" style="font-size:12px;margin:0 0 6px">Try one at a time</p><ol class="carenum">${careIds(C)[0][1].map(([,x])=>`<li>${esc(x)}</li>`).join('')}</ol>`:careIds(C).map(([h,its])=>`${h?`<div class="fsec">${esc(h)}</div>`:''}${its.map(row).join('')}`).join('')}
+    ${C.plain?'':`<div class="labdone row" style="justify-content:space-between">${w&&d?`<button class="link" data-act="bbcclr" data-k="${C.k}">Clear ticks</button>`:'<span></span>'}<span class="muted" style="font-size:11px">Ticks reset each morning</span></div>`}
+    <p class="muted" style="font-size:11px;line-height:1.6;margin:14px 0 0">Follow your formula tin and steriliser instructions. Based on <a href="https://raisingchildren.net.au/newborns/breastfeeding-bottle-feeding/bottle-feeding/formula-making-storing-transporting" target="_blank" rel="noopener">Raising Children Network</a> guidance.</p></div>` }
+function saveCare(done){ const doc={done}; S.bbday=S.bbday||{}; S.bbday[TODAY]=Object.assign({id:TODAY},doc); render(); Store.set('babyday',TODAY,doc) }
 function viewBaby(){ const d=babyData(); const w=canWrite(); const a=d.about||{}; const done=d.todo.filter(i=>i.done).length;
   const ph={born:'e.g. 2 Dec 2026',weight:'kg',length:'cm',head:'cm',time:'e.g. 4.12am'};
   const about=`<div class="lsec"><div class="lsh"><h3>About her</h3></div><div class="bbabout">${BABY_FIELDS.map(([k,l])=>`<label class="bbf"><span class="lbl">${l}</span>${w?`<input class="in" id="bbf-${k}" data-babyf="${k}" value="${esc(a[k]||'')}" placeholder="${ph[k]||''}" autocomplete="off">`:`<span>${esc(a[k]||'')}</span>`}</label>`).join('')}</div></div>`;
@@ -1501,7 +1521,7 @@ function viewBaby(){ const d=babyData(); const w=canWrite(); const a=d.about||{}
   const cues=`<h2 class="labh">Reading her cues</h2><div class="cuegrid">${CUES.map(([k,t,l,d])=>`<div class="lsec cue"><svg class="cueic" viewBox="0 0 48 48" aria-hidden="true">${CUE_FACE[k]}</svg><h3>${esc(t)}</h3><div class="fsec">Looks like</div><p>${esc(l)}</p><div class="fsec">What to do</div><p>${esc(d)}</p></div>`).join('')}</div>`;
   const note=`<p class="muted" style="font-size:11px;line-height:1.6;margin:22px 0 0">A general guide only. Your midwife, child health nurse and GP know her best.</p>`;
   return `<div class="head"><div class="tg"><div class="kick">Welcome home</div><h1 class="h1">Baby girl</h1></div></div>
-    <div class="labtop">${about}${help}</div>${todo}${weeks}${playHTML()}${cues}<div style="height:20px"></div>${urgent}${note}` }
+    <div class="labtop">${about}${help}</div>${careHTML()}<div style="height:20px"></div>${todo}${weeks}${playHTML()}${cues}<div style="height:20px"></div>${urgent}${note}` }
 document.addEventListener('change',e=>{ const t=e.target; if(!t) return;
   if(t.id==='pnfile'){ const fs=t.files; panScan(fs); t.value=''; return }
   if(t.dataset&&t.dataset.pnid){ const it=S.pantry.find(x=>x.id===t.dataset.pnid); if(it){ it.date=t.value; it.dtype=t.value?'set':'none'; const c=Object.assign({},it); delete c.id; Store.set('pantry',it.id,c); render() } } });
@@ -2110,6 +2130,9 @@ document.addEventListener('click',async e=>{
     case 'bbwk': UI.bbWk=+t.dataset.i; render(); break
     case 'bbplay': UI.bbPlay=+t.dataset.i; render(); break
     case 'bbdone': UI.bbDone=!UI.bbDone; render(); break
+    case 'bbcare': UI.bbCare=+t.dataset.i; render(); break
+    case 'bbctick': { if(!canWrite()) break; const dn=Object.assign({},careDone()); if(dn[id]) delete dn[id]; else dn[id]=true; saveCare(dn); break }
+    case 'bbcclr': { if(!canWrite()) break; const k=t.dataset.k+'-'; const dn=Object.assign({},careDone()); Object.keys(dn).forEach(x=>{ if(x.startsWith(k)) delete dn[x] }); saveCare(dn); break }
     case 'labpacked': UI.labPacked=!UI.labPacked; render(); break
     case 'labrm': { const d=labData(); d.pack=d.pack.filter(x=>x.id!==id); saveLab(d); break }
     case 'labaffrm': { const d=labData(); d.affirm=d.affirm.filter(x=>x.id!==id); saveLab(d); break }
@@ -2511,6 +2534,7 @@ Store.init().then(()=>{
   Store.sub('regulars',d=>{ S.regs=d; if(UI.view!=='edit') soon() });
   Store.sub('pantry',d=>{ S.pantry=d; if(UI.view!=='edit') soon() });
   Store.sub('habitcfg',d=>{ S.hcfg=d.find(x=>x.id==='tasks')||null; if(UI.view!=='edit') soon() });
+  Store.sub('babyday',d=>{ S.bbday={}; d.forEach(x=>S.bbday[x.id]=x); if(UI.view!=='edit') soon() });
   Store.sub('habitlog',d=>{ S.hlog={}; d.forEach(x=>S.hlog[x.id]=x); if(UI.view!=='edit') soon() });
   Store.sub('qty',d=>{ S.qty={}; d.forEach(q=>S.qty[q.id]=q); if(UI.view!=='edit') soon() });
 });
