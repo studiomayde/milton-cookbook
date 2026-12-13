@@ -436,6 +436,10 @@ body.secsorting{user-select:none;-webkit-user-select:none;cursor:grabbing}
 @media (max-width:860px){.bbabout{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .wkaia .wn.kdone{color:var(--fg);display:inline-flex;align-items:center;gap:4px}.wkaia .wn.kdone svg.i{width:13px;height:13px}
 .wkaia .kfsec{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:16px 0 6px}
+.kaiatop .lit .itmain{flex:1;min-width:0;max-width:none}
+.kaiatop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+@media (min-width:861px){.kaiatop .bbtabs{flex-wrap:wrap}}
+@media (max-width:1000px){.kaiatop{grid-template-columns:minmax(0,1fr);gap:0}.kaiatop>div{min-width:0}}
 .labh{font-family:var(--serif);font-weight:400;font-size:34px;margin:40px 0 16px}
 .labst{display:flex;flex-direction:column;gap:20px}
 .labst .lsh{padding-bottom:4px}
@@ -1435,11 +1439,11 @@ function careHTML(){ const w=canWrite(); const ci=Math.min(UI.bbCare||0,CARE.len
   const cnt=c=>{ if(c.plain) return [0,0]; const ids=careIds(c).flatMap(x=>x[1]); return [ids.filter(([id])=>dn[id]).length,ids.length] };
   const [d,t]=cnt(C);
   const row=([id,txt],n)=>{ const on=!!dn[id]; return `<div class="it"><button class="itmain" data-act="bbctick" data-id="${id}"${w?'':' disabled'}>${C.num?`<span class="carei">${n+1}.</span>`:''}<span class="cb${on?' on':''}">${on?ic('check'):''}</span><span class="nm"><span class="${on?'done':''}">${esc(txt)}</span></span></button></div>` };
-  return `<h2 class="labh">Daily care</h2><div class="lsec bbweeks"><div class="bbtabs">${CARE.map((c,i)=>{ const [a,b]=cnt(c); return `<button class="${i===ci?'on':''}" data-act="bbcare" data-i="${i}">${esc(c.t)}${a?` · ${a===b?'✓':a+'/'+b}`:''}</button>` }).join('')}</div>
+  return `<div><h2 class="labh">Daily care</h2><div class="lsec bbweeks"><div class="bbtabs">${CARE.map((c,i)=>{ const [a,b]=cnt(c); return `<button class="${i===ci?'on':''}" data-act="bbcare" data-i="${i}">${esc(c.t)}${a?` · ${a===b?'✓':a+'/'+b}`:''}</button>` }).join('')}</div>
     <div class="lsh" style="margin-top:22px"><h3>${esc(C.t)}</h3>${C.plain?'':`<span class="muted" style="font-size:12px">${d} of ${t} done</span>`}</div>
     ${C.i?`<p class="muted" style="font-style:italic;font-size:13px;line-height:1.55;margin:0 0 6px">${esc(C.i)}</p>`:''}
     ${C.plain?`<p class="muted" style="font-size:12px;margin:0 0 6px">Try one at a time</p><ol class="carenum">${careIds(C)[0][1].map(([,x])=>`<li>${esc(x)}</li>`).join('')}</ol>`:careIds(C).map(([h,its])=>`${h?`<div class="fsec">${esc(h)}</div>`:''}${its.map(row).join('')}`).join('')}
-    ${C.plain?'':`<div class="labdone row" style="justify-content:space-between">${w&&d?`<button class="link" data-act="bbcclr" data-k="${C.k}">Clear ticks</button>`:'<span></span>'}<span class="muted" style="font-size:11px">Ticks reset each morning</span></div>`}</div>` }
+    ${C.plain?'':`<div class="labdone row" style="justify-content:space-between">${w&&d?`<button class="link" data-act="bbcclr" data-k="${C.k}">Clear ticks</button>`:'<span></span>'}<span class="muted" style="font-size:11px">Ticks reset each morning</span></div>`}</div></div>` }
 function saveCare(done){ const doc={done}; S.bbday=S.bbday||{}; S.bbday[TODAY]=Object.assign({id:TODAY},doc); render(); Store.set('babyday',TODAY,doc) }
 function kaiaAge(){ const b=(babyData().about||{}).born; if(!b) return ''; const t=Date.parse(b); if(isNaN(t)) return ''; const d=Math.floor((Date.now()-t)/864e5); if(d<0) return '';
   if(d===0) return 'Born today'; if(d<14) return `${d} day${d===1?'':'s'} old`; if(d<91) return `${Math.floor(d/7)} weeks old`; const m=Math.floor(d/30.44); return `${m} months old` }
@@ -1453,13 +1457,13 @@ function kaiaWidget(){ const dn=careDone(); const w=canWrite();
   const age=kaiaAge();
   return `<div class="wg wkaia"><div class="wh"><div>${age?`<div class="kick">${esc(age)}</div>`:''}<h2><button class="hlink" data-act="go" data-view="baby">Kaia</button></h2></div><button class="link wl" data-act="go" data-view="baby">Open</button></div>
     <div><div class="kfsec" style="padding-top:2px">Today’s care</div>${rows}${shop}${todo}</div></div>` }
-function ksHTML(){ const w=canWrite(); const L=S.lists.find(isKS); const its=L?S.litems.filter(i=>i.list===L.id).sort((a,b)=>(a.ord??a.at??0)-(b.ord??b.at??0)):[];
+function ksHTML(){ const w=canWrite(); const L=S.lists.find(isKS); const its=L?itemsOf(L.id):[];
   const todo=its.filter(i=>!i.done), done=its.filter(i=>i.done);
-  const row=i=>`<div class="it"><button class="itmain" data-act="ltick" data-id="${esc(i.id)}"${w?'':' disabled'}><span class="cb${i.done?' on':''}">${i.done?ic('check'):''}</span><span class="nm"><span class="${i.done?'done':''}">${esc(i.name)}</span>${i.note?`<span class="muted">· ${esc(i.note)}</span>`:''}</span></button>${w?`<button class="xbtn" data-act="rmlitem" data-id="${esc(i.id)}" aria-label="Remove ${esc(i.name)}">${ic('x')}</button>`:''}</div>`;
-  return `<div class="lsec"><div class="lsh"><h3>${esc(L?L.name:'Kaia Shopping')}</h3><span class="muted" style="font-size:12px">${todo.length?`${todo.length} to buy`:'All bought'}</span></div>
-    <div class="labpack">${todo.map(row).join('')}</div>
-    ${done.length?`<div class="labdone"><button class="link" data-act="ksdone">${UI.ksDone?'Hide':'Show'} bought (${done.length})</button>${UI.ksDone?`<div class="labpack" style="margin-top:6px">${done.map(row).join('')}</div>`:''}</div>`:''}
-    ${w?`<form class="row" data-form="ksadd" style="margin-top:14px"><label class="search" style="border-radius:6px">${ic('plus')}<input id="ksadd" placeholder="Add to shopping" autocomplete="off"></label></form>`:''}</div>` }
+  const row=i=>`<div class="it lit"${w&&!i.done?` data-iid="${esc(i.id)}" data-sec=""`:''}>${w&&!i.done?`<span class="igrip" data-id="${esc(i.id)}" aria-label="Drag to reorder">${ic('grip')}</span>`:''}<button class="itmain" data-act="ltick" data-id="${esc(i.id)}"${w?'':' disabled'}><span class="cb${i.done?' on':''}">${i.done?ic('check'):''}</span><span class="nm"><span class="${i.done?'done':''}">${esc(i.name)}</span>${i.note?`<span class="muted">· ${esc(i.note)}</span>`:''}</span></button>${w?`<button class="xbtn" data-act="rmlitem" data-id="${esc(i.id)}" aria-label="Remove ${esc(i.name)}">${ic('x')}</button>`:''}</div>`;
+  return `<div><h2 class="labh">${esc(L?L.name:'Kaia Shopping')}</h2><div class="lsec"><div class="lsh"><h3>To buy</h3><span class="muted" style="font-size:12px">${todo.length?`${todo.length} item${todo.length===1?'':'s'}`:'All bought'}</span></div>
+    <div>${todo.map(row).join('')}</div>
+    ${done.length?`<div class="labdone"><button class="link" data-act="ksdone">${UI.ksDone?'Hide':'Show'} bought (${done.length})</button>${UI.ksDone?`<div style="margin-top:6px">${done.map(row).join('')}</div>`:''}</div>`:''}
+    ${w?`<form class="row" data-form="ksadd" style="margin-top:14px"><label class="search" style="border-radius:6px">${ic('plus')}<input id="ksadd" placeholder="Add to shopping" autocomplete="off"></label></form>`:''}</div></div>` }
 function viewBaby(){ const d=babyData(); const w=canWrite(); const a=d.about||{}; const done=d.todo.filter(i=>i.done).length;
   const ph={born:'e.g. 2 Dec 2026',weight:'kg',length:'cm',head:'cm',time:'e.g. 4.12am'};
   const tel=(n,num,when)=>`<li><a href="tel:${num.replace(/[^0-9+]/g,'')}"><span>${esc(n)}</span><b>${esc(num)}</b></a>${when?`<span class="muted">${esc(when)}</span>`:''}</li>`;
@@ -1483,7 +1487,7 @@ function viewBaby(){ const d=babyData(); const w=canWrite(); const a=d.about||{}
   const cues=`<h2 class="labh">Reading her cues</h2><div class="cuegrid">${CUES.map(([k,t,l,d])=>`<div class="lsec cue"><svg class="cueic" viewBox="0 0 48 48" aria-hidden="true">${CUE_FACE[k]}</svg><h3>${esc(t)}</h3><div class="fsec">Looks like</div><p>${esc(l)}</p><div class="fsec">What to do</div><p>${esc(d)}</p></div>`).join('')}</div>`;
   const note=`<p class="muted" style="font-size:11px;line-height:1.6;margin:22px 0 0">A general guide only. Your midwife, child health nurse and GP know her best.</p>`;
   return `<div class="head"><div class="tg"><div class="kick">Welcome home</div><h1 class="h1">Kaia</h1></div></div>
-    ${careHTML()}<div style="height:20px"></div>${ksHTML()}<div style="height:20px"></div>${todo}${weeks}${playHTML()}${cues}<div style="height:20px"></div>${urgent}<div style="height:20px"></div>${help}${note}` }
+    <div class="kaiatop">${careHTML()}${ksHTML()}</div><div style="height:20px"></div>${todo}${weeks}${playHTML()}${cues}<div style="height:20px"></div>${urgent}<div style="height:20px"></div>${help}${note}` }
 document.addEventListener('change',e=>{ const t=e.target; if(!t) return;
   if(t.id==='pnfile'){ const fs=t.files; panScan(fs); t.value=''; return }
   if(t.dataset&&t.dataset.pnid){ const it=S.pantry.find(x=>x.id===t.dataset.pnid); if(it){ it.date=t.value; it.dtype=t.value?'set':'none'; const c=Object.assign({},it); delete c.id; Store.set('pantry',it.id,c); render() } } });
@@ -2330,7 +2334,7 @@ document.addEventListener('pointermove',e=>{ if(!iDrag||e.pointerId!==iDrag.pid)
   if(e.clientY<60) window.scrollBy(0,-12); else if(e.clientY>window.innerHeight-90) window.scrollBy(0,12) },{passive:false});
 function endItemDrag(){ if(!iDrag) return; const d=iDrag; iDrag=null; document.body.classList.remove('secsorting');
   document.querySelectorAll('.idragging,.idrop-before,.idrop-after').forEach(x=>x.classList.remove('idragging','idrop-before','idrop-after'));
-  const L=S.lists.find(x=>x.id===UI.lid); const it=S.litems.find(x=>x.id===d.id); if(!L||!it||!d.target) return;
+  const it=S.litems.find(x=>x.id===d.id); const L=it&&S.lists.find(x=>x.id===it.list); if(!L||!it||!d.target) return;
   const ids=new Set(secsOf(L).map(x=>x.id)); const secOf=i=>i.sec&&ids.has(i.sec)?i.sec:'';
   const groups=[''].concat(secsOf(L).map(x=>x.id)).map(k=>({k,items:itemsOf(L.id).filter(i=>!i.done&&secOf(i)===k&&i.id!==it.id)}));
   let g, pos;
