@@ -1448,9 +1448,11 @@ function kaiaWidget(){ const dn=careDone(); const w=canWrite();
     return `<button class="wrow wbig" data-act="kaiacare" data-i="${i}"><span class="wt">${esc(c.t)}</span><span class="wn${a===b?' kdone':''}">${a===b?`${ic('check')} Done`:`${a} of ${b}`}</span></button>` }).join('');
   const d=babyData(); const next=d.todo.filter(i=>!i.done).slice(0,3);
   const todo=next.length?`<div class="kfsec">Next to do</div>${next.map(i=>`<div class="wrow"><button class="itmain" data-act="bbtick" data-id="${esc(i.id)}"${w?'':' disabled'}><span class="cb"></span><span class="wt">${esc(i.name)}</span></button></div>`).join('')}`:'';
+  const KL=S.lists.find(isKS); const ks=KL?S.litems.filter(i=>i.list===KL.id&&!i.done).sort((a,b)=>(a.ord??a.at??0)-(b.ord??b.at??0)):[];
+  const shop=ks.length?`<div class="kfsec">Shopping · ${ks.length} to buy</div>${ks.slice(0,6).map(i=>`<div class="wrow"><button class="itmain" data-act="ltick" data-id="${esc(i.id)}"${w?'':' disabled'}><span class="cb"></span><span class="wt">${esc(i.name)}</span></button></div>`).join('')}${ks.length>6?`<button class="wrow" data-act="go" data-view="baby"><span class="wt muted">${ks.length-6} more</span></button>`:''}`:'';
   const age=kaiaAge();
   return `<div class="wg wkaia"><div class="wh"><div>${age?`<div class="kick">${esc(age)}</div>`:''}<h2><button class="hlink" data-act="go" data-view="baby">Kaia</button></h2></div><button class="link wl" data-act="go" data-view="baby">Open</button></div>
-    <div><div class="kfsec" style="padding-top:2px">Today’s care</div>${rows}${todo}</div></div>` }
+    <div><div class="kfsec" style="padding-top:2px">Today’s care</div>${rows}${shop}${todo}</div></div>` }
 function ksHTML(){ const w=canWrite(); const L=S.lists.find(isKS); const its=L?S.litems.filter(i=>i.list===L.id).sort((a,b)=>(a.ord??a.at??0)-(b.ord??b.at??0)):[];
   const todo=its.filter(i=>!i.done), done=its.filter(i=>i.done);
   const row=i=>`<div class="it"><button class="itmain" data-act="ltick" data-id="${esc(i.id)}"${w?'':' disabled'}><span class="cb${i.done?' on':''}">${i.done?ic('check'):''}</span><span class="nm"><span class="${i.done?'done':''}">${esc(i.name)}</span>${i.note?`<span class="muted">· ${esc(i.note)}</span>`:''}</span></button>${w?`<button class="xbtn" data-act="rmlitem" data-id="${esc(i.id)}" aria-label="Remove ${esc(i.name)}">${ic('x')}</button>`:''}</div>`;
