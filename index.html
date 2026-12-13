@@ -962,7 +962,7 @@ function renderTop(){
   $('#mtop').innerHTML=`<span class="row" style="gap:10px;flex-wrap:nowrap"><button class="btn icon mburger" data-act="menu" aria-label="Menu">${ic('menu')}</button><button class="logo" data-act="go" data-view="dash">Milton Manor</button></span>
     ${share?`<button class="btn icon" data-act="sharelist" aria-label="Copy list">${ic('share')}</button>`:''}`;
   const t=(v,label,icon)=>{ const on=v==='dates'?onKD():v==='lists'?UI.view==='lists'&&!onKD()&&!onGL():UI.view===v; return `<button class="${on?'on':''}" data-act="go" data-view="${v}"${on?' aria-current="page"':''}>${ic(icon)}<span>${label}</span></button>` };
-  $('#tabbar').innerHTML=t('dash','Home','home')+t('lists','Lists','list')+t('dates','Key dates','kdate')+t('shopping','Groceries','apple');
+  $('#tabbar').innerHTML=t('dash','Home','home')+t('lists','Lists','list')+t('dates','Key dates','kdate')+t('shopping','Groceries','apple')+t('baby','Kaia','bub');
 }
 
 /* ---------- render: views ---------- */
