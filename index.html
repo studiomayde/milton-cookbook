@@ -434,6 +434,8 @@ body.secsorting{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .bbstats .lbl{font-size:9px}.bbstats b{font-family:var(--serif);font-weight:400;font-size:21px;line-height:1.1}
 @media (max-width:860px){.bbstats{grid-template-columns:repeat(2,minmax(0,1fr))}.bbtabs{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:0 16px}}
 @media (max-width:860px){.bbabout{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.wkaia .wn.kdone{color:var(--fg);display:inline-flex;align-items:center;gap:4px}.wkaia .wn.kdone svg.i{width:13px;height:13px}
+.wkaia .kfsec{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:16px 0 6px}
 .labh{font-family:var(--serif);font-weight:400;font-size:34px;margin:40px 0 16px}
 .labst{display:flex;flex-direction:column;gap:20px}
 .labst .lsh{padding-bottom:4px}
@@ -1439,6 +1441,16 @@ function careHTML(){ const w=canWrite(); const ci=Math.min(UI.bbCare||0,CARE.len
     ${C.plain?`<p class="muted" style="font-size:12px;margin:0 0 6px">Try one at a time</p><ol class="carenum">${careIds(C)[0][1].map(([,x])=>`<li>${esc(x)}</li>`).join('')}</ol>`:careIds(C).map(([h,its])=>`${h?`<div class="fsec">${esc(h)}</div>`:''}${its.map(row).join('')}`).join('')}
     ${C.plain?'':`<div class="labdone row" style="justify-content:space-between">${w&&d?`<button class="link" data-act="bbcclr" data-k="${C.k}">Clear ticks</button>`:'<span></span>'}<span class="muted" style="font-size:11px">Ticks reset each morning</span></div>`}</div>` }
 function saveCare(done){ const doc={done}; S.bbday=S.bbday||{}; S.bbday[TODAY]=Object.assign({id:TODAY},doc); render(); Store.set('babyday',TODAY,doc) }
+function kaiaAge(){ const b=(babyData().about||{}).born; if(!b) return ''; const t=Date.parse(b); if(isNaN(t)) return ''; const d=Math.floor((Date.now()-t)/864e5); if(d<0) return '';
+  if(d===0) return 'Born today'; if(d<14) return `${d} day${d===1?'':'s'} old`; if(d<91) return `${Math.floor(d/7)} weeks old`; const m=Math.floor(d/30.44); return `${m} months old` }
+function kaiaWidget(){ const dn=careDone(); const w=canWrite();
+  const rows=CARE.map((c,i)=>[c,i]).filter(([c])=>!c.plain).map(([c,i])=>{ const ids=careIds(c).flatMap(x=>x[1]); const a=ids.filter(([id])=>dn[id]).length, b=ids.length;
+    return `<button class="wrow wbig" data-act="kaiacare" data-i="${i}"><span class="wt">${esc(c.t)}</span><span class="wn${a===b?' kdone':''}">${a===b?`${ic('check')} Done`:`${a} of ${b}`}</span></button>` }).join('');
+  const d=babyData(); const next=d.todo.filter(i=>!i.done).slice(0,3);
+  const todo=next.length?`<div class="kfsec">Next to do</div>${next.map(i=>`<div class="wrow"><button class="itmain" data-act="bbtick" data-id="${esc(i.id)}"${w?'':' disabled'}><span class="cb"></span><span class="wt">${esc(i.name)}</span></button></div>`).join('')}`:'';
+  const age=kaiaAge();
+  return `<div class="wg wkaia"><div class="wh"><div>${age?`<div class="kick">${esc(age)}</div>`:''}<h2><button class="hlink" data-act="go" data-view="baby">Kaia</button></h2></div><button class="link wl" data-act="go" data-view="baby">Open</button></div>
+    <div><div class="kfsec" style="padding-top:2px">Today’s care</div>${rows}${todo}</div></div>` }
 function viewBaby(){ const d=babyData(); const w=canWrite(); const a=d.about||{}; const done=d.todo.filter(i=>i.done).length;
   const ph={born:'e.g. 2 Dec 2026',weight:'kg',length:'cm',head:'cm',time:'e.g. 4.12am'};
   const tel=(n,num,when)=>`<li><a href="tel:${num.replace(/[^0-9+]/g,'')}"><span>${esc(n)}</span><b>${esc(num)}</b></a>${when?`<span class="muted">${esc(when)}</span>`:''}</li>`;
@@ -1816,7 +1828,7 @@ function viewDash(){
     ${recent.length?`<div class="wthumbs">${recent.map(r=>`<button class="wthumb" data-act="open" data-id="${r.id}"><span class="pic">${r.photo?`<img src="${r.photo}" alt="">`:`<span class="ph">${esc((r.title||'?').charAt(0))}</span>`}</span><span class="t">${esc(r.title)}</span></button>`).join('')}</div>`:''}
     <div class="row"><button class="btn" data-act="surprise">${ic('shuffle')} Surprise me</button>${canWrite()?`<button class="btn" data-act="new">${ic('plus')} New recipe</button>`:''}</div></div>`;
   return `<div class="head"><div class="tg"><div class="kick">${esc(longDate(TODAY))}</div><h1 class="h1">${hello}</h1></div></div>
-    ${idiomHTML()}<div class="dmas">${datesWidget()}${binWidget()}${favWidgets()}${lists}${shop}${meals}${recipes}</div>`;
+    ${idiomHTML()}<div class="dmas">${datesWidget()}${kaiaWidget()}${binWidget()}${favWidgets()}${lists}${shop}${meals}${recipes}</div>`;
 }
 
 /* ---------- household lists ---------- */
@@ -2079,6 +2091,7 @@ document.addEventListener('click',async e=>{
     case 'bbwk': UI.bbWk=+t.dataset.i; render(); break
     case 'bbplay': UI.bbPlay=+t.dataset.i; render(); break
     case 'bbdone': UI.bbDone=!UI.bbDone; render(); break
+    case 'kaiacare': go('baby',{bbCare:+t.dataset.i}); break
     case 'bbcare': UI.bbCare=+t.dataset.i; render(); break
     case 'bbctick': { if(!canWrite()) break; const dn=Object.assign({},careDone()); if(dn[id]) delete dn[id]; else dn[id]=true; saveCare(dn); break }
     case 'bbcclr': { if(!canWrite()) break; const k=t.dataset.k+'-'; const dn=Object.assign({},careDone()); Object.keys(dn).forEach(x=>{ if(x.startsWith(k)) delete dn[x] }); saveCare(dn); break }
