@@ -436,6 +436,13 @@ body.secsorting{user-select:none;-webkit-user-select:none;cursor:grabbing}
 @media (max-width:860px){.bbabout{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .wkaia .wn.kdone{color:var(--fg);display:inline-flex;align-items:center;gap:4px}.wkaia .wn.kdone svg.i{width:13px;height:13px}
 .wkaia .kfsec{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:16px 0 6px}
+.rtl{margin-top:18px}
+.rtrow{display:grid;grid-template-columns:96px 1fr auto;gap:16px;align-items:baseline;padding:13px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.5}
+.rtrow:first-child{border-top:0}
+.rtt{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.rtrow.now .rtt,.rtrow.now .rtx{color:var(--fg);font-weight:600}
+.rtnow{font-size:9px;letter-spacing:.12em;text-transform:uppercase;background:var(--fg);color:var(--on-fg);padding:4px 9px;border-radius:999px;align-self:center}
+@media (max-width:860px){.rtrow{grid-template-columns:76px 1fr auto;gap:12px}}
 .kaiatop .lit .itmain{flex:1;min-width:0;max-width:none}
 .kaiatop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
 @media (min-width:861px){.kaiatop .bbtabs{flex-wrap:wrap}}
@@ -1435,6 +1442,19 @@ const CARE=[
  {k:'settle',t:'Settling a fussy baby',plain:true,g:[['',['Check: hungry, wet, wind, temperature','Dim lights, quiet','Shush or white noise','Heat pack to warm cot','Rock or sway','Massage','Rhythmic pats','Dummy','Warm bath','Go outside']]]}];
 const careIds=c=>{ let n=0; return c.g.map(([h,its])=>[h,its.map(t=>[c.k+'-'+(n++),t])]) };
 const careDone=()=>((S.bbday||{})[TODAY]||{}).done||{};
+const ROUTINE=[
+ {t:'Morning',r:[['8:00am','Unwrap, feed 1 with a mid-feed nappy change, cuddles'],['~8:30am','Floor play with 2 to 3 minutes of tummy time'],['9:00am','Nursery rhyme as you settle her in the pram, outside walk, nap 1'],['~9:45am','Home, move her to the bassinet to finish her nap'],['11:30am','Feed 2 with a nappy change, a chat on your lap'],['~12:10pm','2 to 3 minutes of tummy time']]},
+ {t:'Afternoon',r:[['12:25pm','Swaddle, nursery rhyme'],['12:30pm','Nap 2'],['3:00pm','Feed 3 with a nappy change'],['~3:40pm','2 to 3 minutes of chest-to-chest tummy time'],['3:55pm','Swaddle, nursery rhyme'],['4:00pm','Nap 3']]},
+ {t:'Evening',r:[['6:30pm','Feed 4 with a nappy change'],['7:00pm','Bath, dressed, cuddles with Dad while you set up the night kit'],['7:30pm','Feed 5, the longer bedtime one'],['7:55pm','Swaddle, nursery rhyme, lights down'],['8:00pm','Down for the night']]},
+ {t:'Overnight',r:[['10:30pm','Feed 6, nappy change, re-swaddle, back down by 11:10pm'],['Overnight','At least 2 more feeds before morning, whenever she wakes'],['8:00am','Start the day']]}];
+function rtMin(s){ const m=String(s).match(/(\d{1,2}):(\d{2})\s*(am|pm)/i); if(!m) return null; let h=+m[1]%12; if(/pm/i.test(m[3])) h+=12; return h*60+ +m[2] }
+function rtNow(){ const d=new Date(), n=d.getHours()*60+d.getMinutes(), t=n<480?n+1440:n; let cur={pi:0,ri:0};
+  ROUTINE.forEach((p,pi)=>p.r.forEach(([tm],ri)=>{ if(pi===3&&ri===2) return; let v=rtMin(tm); if(v==null) return; if(v<480) v+=1440; if(v<=t) cur={pi,ri} }));
+  if(t>=23*60+10) cur={pi:3,ri:1};
+  return cur }
+function routineHTML(){ const now=rtNow(); const pi=UI.rtTab==null?now.pi:Math.min(UI.rtTab,ROUTINE.length-1); const P=ROUTINE[pi];
+  return `<h2 class="labh">Daily routine</h2><div class="lsec bbweeks"><div class="bbtabs">${ROUTINE.map((x,i)=>`<button class="${i===pi?'on':''}" data-act="rttab" data-i="${i}">${esc(x.t)}</button>`).join('')}</div>
+    <div class="rtl">${P.r.map(([tm,tx],ri)=>{ const on=now.pi===pi&&now.ri===ri; return `<div class="rtrow${on?' now':''}"><span class="rtt">${esc(tm)}</span><span class="rtx">${esc(tx)}</span>${on?'<span class="rtnow">Now</span>':''}</div>` }).join('')}</div></div>` }
 function careHTML(){ const w=canWrite(); const ci=Math.min(UI.bbCare||0,CARE.length-1), C=CARE[ci]; const dn=careDone();
   const cnt=c=>{ if(c.plain) return [0,0]; const ids=careIds(c).flatMap(x=>x[1]); return [ids.filter(([id])=>dn[id]).length,ids.length] };
   const [d,t]=cnt(C);
@@ -1487,7 +1507,7 @@ function viewBaby(){ const d=babyData(); const w=canWrite(); const a=d.about||{}
   const cues=`<h2 class="labh">Reading her cues</h2><div class="cuegrid">${CUES.map(([k,t,l,d])=>`<div class="lsec cue"><svg class="cueic" viewBox="0 0 48 48" aria-hidden="true">${CUE_FACE[k]}</svg><h3>${esc(t)}</h3><div class="fsec">Looks like</div><p>${esc(l)}</p><div class="fsec">What to do</div><p>${esc(d)}</p></div>`).join('')}</div>`;
   const note=`<p class="muted" style="font-size:11px;line-height:1.6;margin:22px 0 0">A general guide only. Your midwife, child health nurse and GP know her best.</p>`;
   return `<div class="head"><div class="tg"><div class="kick">Welcome home</div><h1 class="h1">Kaia</h1></div></div>
-    <div class="kaiatop">${careHTML()}${ksHTML()}</div><div style="height:20px"></div>${todo}${weeks}${playHTML()}${cues}<div style="height:20px"></div>${urgent}<div style="height:20px"></div>${help}${note}` }
+    ${routineHTML()}<div class="kaiatop">${careHTML()}${ksHTML()}</div><div style="height:20px"></div>${todo}${weeks}${playHTML()}${cues}<div style="height:20px"></div>${urgent}<div style="height:20px"></div>${help}${note}` }
 document.addEventListener('change',e=>{ const t=e.target; if(!t) return;
   if(t.id==='pnfile'){ const fs=t.files; panScan(fs); t.value=''; return }
   if(t.dataset&&t.dataset.pnid){ const it=S.pantry.find(x=>x.id===t.dataset.pnid); if(it){ it.date=t.value; it.dtype=t.value?'set':'none'; const c=Object.assign({},it); delete c.id; Store.set('pantry',it.id,c); render() } } });
@@ -2105,6 +2125,7 @@ document.addEventListener('click',async e=>{
     case 'bbwk': UI.bbWk=+t.dataset.i; render(); break
     case 'bbplay': UI.bbPlay=+t.dataset.i; render(); break
     case 'bbdone': UI.bbDone=!UI.bbDone; render(); break
+    case 'rttab': UI.rtTab=+t.dataset.i; render(); break
     case 'ksdone': UI.ksDone=!UI.ksDone; render(); break
     case 'kaiacare': go('baby',{bbCare:+t.dataset.i}); break
     case 'bbcare': UI.bbCare=+t.dataset.i; render(); break
