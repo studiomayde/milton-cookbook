@@ -936,6 +936,17 @@ function autoClearTrolley(){ if(S.mode!=='cloud'||!S.loaded.recipes||S.readOnly)
     if(at&&now-at>TROLLEY_MS&&!old.some(o=>o.key===i.key)) old.push(i) }
   if(old.length){ clearTrolleyItems(old); if(UI.view!=='edit') render() } }
 setInterval(autoClearTrolley,5*60*1000); setTimeout(autoClearTrolley,4000);
+/* ticked list items (and Kaia's to-dos) clear out of Done 24 hours after they were ticked */
+const DONE_MS=24*60*60*1000;
+function autoClearDone(){ if(S.mode!=='cloud'||!Store.ready||S.readOnly||!S.lists.length) return; const now=Date.now(); const gone=[];
+  for(const i of S.litems){ if(!i.done) continue; const L=S.lists.find(x=>x.id===i.list); if(!L||isGL(L)) continue;
+    if(!i.doneAt){ i.doneAt=now; saveLItem(i); continue } if(now-i.doneAt>DONE_MS) gone.push(i.id) }
+  if(gone.length){ const g=new Set(gone); S.litems=S.litems.filter(x=>!g.has(x.id)); gone.forEach(id=>Store.del('litems',id)) }
+  let bchg=false; if(S.baby&&Array.isArray(S.baby.todo)){ const d=JSON.parse(JSON.stringify(S.baby)); const keep=[];
+    for(const i of d.todo){ if(i.done&&!i.doneAt){ i.doneAt=now; bchg=true } if(i.done&&now-i.doneAt>DONE_MS){ bchg=true; continue } keep.push(i) }
+    if(bchg){ d.todo=keep; saveBaby(d,true) } }
+  if((gone.length||bchg)&&UI.view!=='edit') render() }
+setInterval(autoClearDone,15*60*1000);
 function toggleTick(it){
   if(it.kind==='extra'){ const e=S.extras.find(x=>x.id===it.extraId); if(!e)return; e.done=!e.done; e.doneAt=e.done?Date.now():null; render(); return Store.set('extras',e.id,e) }
   if(S.ticks[it.tick]){ delete S.ticks[it.tick]; render(); return Store.del('ticks',it.tick) }
@@ -2125,7 +2136,7 @@ document.addEventListener('click',async e=>{
     case 'binset': UI.binSet=!UI.binSet; UI.binDraft=null; render(); break;
     case 'binadd': readBinDraft(); UI.binDraft.bins.push({id:rid().slice(-6),name:'New bin',colour:'#3d6fb5',freq:'fortnightly',start:''}); render(); break;
     case 'binrm': readBinDraft(); UI.binDraft.bins.splice(+t.dataset.i,1); render(); break;
-    case 'bbtick': { const d=babyData(); const i=d.todo.find(x=>x.id===id); if(i){ i.done=!i.done; saveBaby(d) } break }
+    case 'bbtick': { const d=babyData(); const i=d.todo.find(x=>x.id===id); if(i){ i.done=!i.done; i.doneAt=i.done?Date.now():null; saveBaby(d) } break }
     case 'bbrm': { const d=babyData(); d.todo=d.todo.filter(x=>x.id!==id); saveBaby(d); break }
     case 'bbwk': UI.bbWk=+t.dataset.i; render(); break
     case 'bbplay': UI.bbPlay=+t.dataset.i; render(); break
@@ -2531,7 +2542,7 @@ Store.init().then(()=>{
   Store.sub('settings',d=>{ const b=d.find(x=>x.id==='bins'); S.bins=b&&Array.isArray(b.bins)?b:null; const lb=d.find(x=>x.id==='labour'); S.labour=lb&&Array.isArray(lb.pack)?lb:null; const bb=d.find(x=>x.id==='baby'); S.baby=bb&&Array.isArray(bb.todo)?bb:null; if(UI.view!=='edit') soon() });
   Store.sub('lists',d=>{ S.lists=d; choresSoon(); if(UI.view!=='edit') soon(); else renderSide() });
   Store.sub('litems',d=>{ S.litems=d; choresSoon(); if(UI.view!=='edit') soon() });
-  setTimeout(()=>annMove(),0);
+  setTimeout(()=>annMove(),0); setTimeout(()=>autoClearDone(),3000);
   Store.sub('regulars',d=>{ S.regs=d; if(UI.view!=='edit') soon() });
   Store.sub('pantry',d=>{ S.pantry=d; if(UI.view!=='edit') soon() });
   Store.sub('habitcfg',d=>{ S.hcfg=d.find(x=>x.id==='tasks')||null; if(UI.view!=='edit') soon() });
