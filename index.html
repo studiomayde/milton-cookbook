@@ -756,6 +756,10 @@ function fmtMins(m){if(!m)return'';if(m<60)return m+' min';const h=Math.floor(m/
 /* ---------- state ---------- */
 const S={bins:null,lists:[],litems:[],recipes:[],cols:[],plan:{},ticks:{},extras:[],regs:[],qty:{},qtyLocal:{},hlog:{},hcfg:null,pantry:[],readOnly:false,mode:'loading',loaded:{}};
 const UI={view:'dash',list:{kind:'all'},status:'all',sort:'new',q:'',rid:null,editId:null,pmode:'week',week:mondayOf(TODAY),day:TODAY,month:TODAY.slice(0,8)+'01',extraCols:[],extraDay:[],swap:null,sheet:null,cook:{},trolley:true,regEdit:false,regGroup:'Food',draft:null,addingCol:false,lid:null,ldone:true,lrename:false};
+/* remember the page you were on, so a refresh lands back there (this tab only) */
+const PAGE_KEYS=['view','list','status','rid','pmode','week','day','month','lid','lfav','bbCare','rtTab'];
+try{ const sv=JSON.parse(sessionStorage.getItem('milton-page')||'null'); if(sv&&typeof sv.view==='string'){ PAGE_KEYS.forEach(k=>{ if(k in sv) UI[k]=sv[k] }); if(sv.view==='edit') UI.view=sv.rid?'recipe':'home'; if(UI.view==='recipe'&&!UI.rid) UI.view='home'; if(UI.view==='people') UI.view='dash'; if(UI.view==='search') UI.view='home' } }catch(e){}
+function savePage(){ try{ const o={}; PAGE_KEYS.forEach(k=>o[k]=UI[k]); sessionStorage.setItem('milton-page',JSON.stringify(o)) }catch(e){} }
 let sample=null;
 const photosHere=()=>true;
 const SB_URL='https://ppqrphmaixfzzlkpibjt.supabase.co';
@@ -1981,7 +1985,7 @@ function listBodyHTML(L,todo,its){ const w=canWrite(); if(listHasDates(L)) todo=
   return out }
 function viewLists(){
   let L=UI.lid&&S.lists.find(x=>x.id===UI.lid); if(isGL(L)&&!isMine()){ L=null; UI.lid=null }
-  if(!L){ UI.lid=null; const allLs=sortedLists(); const ls=UI.lfav?allLs.filter(x=>x.fav):allLs; const used=new Set(S.lists.map(x=>String(x.name||'').toLowerCase())); const ideas=LIST_IDEAS.filter(x=>!used.has(x.toLowerCase()));
+  if(!L){ if(S.lists.length) UI.lid=null; const allLs=sortedLists(); const ls=UI.lfav?allLs.filter(x=>x.fav):allLs; const used=new Set(S.lists.map(x=>String(x.name||'').toLowerCase())); const ideas=LIST_IDEAS.filter(x=>!used.has(x.toLowerCase()));
     return `<div class="head"><div class="tg"><div class="kick">Milton Manor</div><h1 class="h1">${UI.lfav?'Favourite lists':'Lists'}</h1><div class="sub">${ls.length} list${ls.length===1?'':'s'}</div></div>
       <div class="seg"><button class="${UI.lfav?'':'on'}" data-act="openlist" data-id="">All  ${allLs.length}</button><button class="${UI.lfav?'on':''}" data-act="listfavs">Favourites  ${allLs.filter(x=>x.fav).length}</button></div></div>
       <div class="lwrap" style="max-width:none">
@@ -2060,6 +2064,7 @@ function gateHTML(){
     <button class="link" data-act="authmode">${up?'Already have a password? Sign in':'First time here? Create your password'}</button>
     ${up?'':'<p class="muted" style="margin:0;font-size:12px">Forgotten your password? Ask May to reset it.</p>'}</div>` }
 function render(){
+  savePage();
   const a=document.activeElement; const fid=a&&a.id; let sel=null; try{ if(fid&&a.selectionStart!=null) sel=[a.selectionStart,a.selectionEnd] }catch(e){}
   const keepVals={}; document.querySelectorAll('#view input[id], #view textarea[id]').forEach(el=>{ if(!DRAFT_IDS[el.id]&&el.type!=='file'&&!el.classList.contains('qin')&&!el.classList.contains('lnote')) keepVals[el.id]=el.value });
   const locked=S.mode==='signin'||S.mode==='notmember'||S.mode==='offline'; document.body.classList.toggle('locked',locked);
